@@ -510,7 +510,7 @@ On laptop/desktop, add to `~/.bashrc` or `~/.zshrc`:
 
 ```bash
 echo 'alias openclaw="ssh gary@100.70.XXX.XXX"' >> ~/.bashrc
-echo 'alias openclaw-tui="ssh -t gary@100.70.XXX.XXX docker exec -it openclaw openclaw"' >> ~/.bashrc
+echo 'alias openclaw-tui="ssh -t gary@100.70.XXX.XXX openclaw"' >> ~/.bashrc
 source ~/.bashrc
 ```
 
@@ -531,12 +531,12 @@ Run through this checklist to ensure everything works:
 | **1. VM Running** | `virsh list` (on debian host) | openclaw-vm is running | ☐ |
 | **2. Tailscale Active** | `tailscale status` (on VM) | Shows other devices | ☐ |
 | **3. SSH from Laptop** | `ssh gary@100.70.XXX.XXX` | Connects without password | ☐ |
-| **4. Docker Running** | `docker ps` (on VM) | openclaw container running | ☐ |
+| **4. OpenClaw Running** | `openclaw gateway status` (on VM) | OpenClaw service running | ☐ |
 | **5. Workspace Cloned** | `ls ~/.openclaw/workspace` (on VM) | Shows git repo files | ☐ |
 | **6. Credentials Set** | `cat ~/.openclaw/credentials/.env` | Shows API keys | ☐ |
 | **7. Logs Directory** | `ls ~/.openclaw/logs` (on VM) | Directory exists | ☐ |
-| **8. Container Logs** | `docker logs openclaw` | No error messages | ☐ |
-| **9. TUI Access** | `docker exec -it openclaw openclaw` | [BRAND_NAME] interface loads | ☐ |
+| **8. Service Logs** | `journalctl -u openclaw` | No error messages | ☐ |
+| **9. TUI Access** | `openclaw` | [BRAND_NAME] interface loads | ☐ |
 | **10. Test Query** | Send "Hello" in TUI | Gets response | ☐ |
 
 ### 10.2 Full Workflow Test
@@ -559,11 +559,11 @@ git pull
 ls TEST.md
 # Should exist!
 
-# 4. Restart container to pick up changes
-docker-compose restart
+# 4. Restart service to pick up changes
+openclaw gateway restart
 
 # 5. Test in [BRAND_NAME]
-docker exec -it openclaw openclaw
+openclaw
 # In TUI: "Do you see a file named TEST.md?"
 # Should say yes
 
@@ -595,9 +595,9 @@ sudo virsh dominfo openclaw-vm | grep Autostart
 
 Now the VM will start automatically when the debian host boots.
 
-### 11.2 Auto-Start Container on Boot
+### 11.2 Auto-Start Service on Boot
 
-The docker-compose.yml already has `restart: unless-stopped`, so the container will auto-start when VM boots.
+OpenClaw is managed by systemd, so the service will auto-start when the VM boots.
 
 Verify:
 ```bash
@@ -607,9 +607,9 @@ sudo reboot
 # Wait 2 minutes, then SSH back
 ssh gary@100.70.XXX.XXX
 
-# Check container is running
-docker ps
-# Should show openclaw container
+# Check service is running
+openclaw gateway status
+# Should show OpenClaw service running
 ```
 
 ---
@@ -646,14 +646,14 @@ docker ps
    sudo ufw allow ssh
    ```
 
-### Issue 2: Container Exits Immediately
+### Issue 2: Service Exits Immediately
 
-**Symptoms:** `docker ps` shows no openclaw container, `docker ps -a` shows Exited status
+**Symptoms:** `openclaw gateway status` shows service not running
 
 **Solutions:**
 1. Check logs for errors:
    ```bash
-   docker logs openclaw
+   journalctl -u openclaw
    ```
 
 2. Common issues:
@@ -669,17 +669,16 @@ docker ps
      sudo chown -R gary:gary ~/.openclaw
      ```
 
-3. Try running container interactively:
+3. Try starting the service manually:
    ```bash
-   docker run -it --rm \
-     -v ~/.openclaw/workspace:/workspace \
-     -v ~/.openclaw/credentials:/credentials \
-     ghcr.io/openclaw/openclaw:latest /bin/sh
+   openclaw gateway start
+   # Check logs for errors:
+   journalctl -u openclaw --no-pager -n 50
    ```
 
 ### Issue 3: Workspace Not Syncing
 
-**Symptoms:** Changes pushed to GitHub don't appear in container
+**Symptoms:** Changes pushed to GitHub don't appear in OpenClaw
 
 **Solutions:**
 1. Pull changes on VM:
@@ -688,9 +687,9 @@ docker ps
    git pull
    ```
 
-2. Restart container to pick up changes:
+2. Restart service to pick up changes:
    ```bash
-   docker-compose restart
+   openclaw gateway restart
    ```
 
 3. For real-time sync (advanced), set up git hooks or file watchers
@@ -733,7 +732,7 @@ docker ps
 
 ### Issue 5: Port 8080 Already in Use
 
-**Symptoms:** `docker-compose up` fails with "port already allocated"
+**Symptoms:** Service fails to start with "port already allocated"
 
 **Solutions:**
 1. Check what's using port 8080:
@@ -741,7 +740,7 @@ docker ps
    sudo lsof -i :8080
    ```
 
-2. Change port in docker-compose.yml:
+2. Change port in OpenClaw configuration:
    ```yaml
    ports:
      - "127.0.0.1:9090:18789"  # Use 9090 instead
@@ -749,13 +748,13 @@ docker ps
 
 3. Restart:
    ```bash
-   docker-compose down
-   docker-compose up -d
+   openclaw gateway stop
+   openclaw gateway start
    ```
 
 ### Issue 6: Out of Disk Space
 
-**Symptoms:** Container crashes, logs show "no space left on device"
+**Symptoms:** Service crashes, logs show "no space left on device"
 
 **Solutions:**
 1. Check disk usage:
@@ -763,10 +762,10 @@ docker ps
    df -h
    ```
 
-2. Clean up Docker:
+2. Clean up disk space:
    ```bash
-   docker system prune -a
-   # Warning: Removes unused images, containers, networks
+   # Clean up unused npm packages if needed
+   # npm cache clean --force
    ```
 
 3. Clean logs:
@@ -803,24 +802,24 @@ docker ps
 
 ### Issue 8: [BRAND_NAME] TUI Freezes
 
-**Symptoms:** `docker exec -it openclaw openclaw` hangs or doesn't respond
+**Symptoms:** `openclaw` hangs or doesn't respond
 
 **Solutions:**
 1. Exit TUI: Press Ctrl+C or Ctrl+D
 
-2. Check container is running:
+2. Check service is running:
    ```bash
-   docker ps
+   openclaw gateway status
    ```
 
-3. Restart container:
+3. Restart service:
    ```bash
-   docker-compose restart
+   openclaw gateway restart
    ```
 
 4. Check for errors:
    ```bash
-   docker logs openclaw | tail -50
+   journalctl -u openclaw | tail -50
    ```
 
 ---
@@ -837,11 +836,10 @@ docker ps
   ```
 
 ### Monthly
-- Update [BRAND_NAME] container:
+- Update [BRAND_NAME]:
   ```bash
-  docker-compose pull
-  docker-compose down
-  docker-compose up -d
+  npm i -g openclaw@latest
+  openclaw gateway restart
   ```
 
 - Update VM:
@@ -860,9 +858,9 @@ docker ps
   rm ~/.openclaw/logs/*.log
   ```
 
-- Restart container (after workspace changes):
+- Restart service (after workspace changes):
   ```bash
-  docker-compose restart
+  openclaw gateway restart
   ```
 
 ---
@@ -945,22 +943,22 @@ openclaw
 # Access [BRAND_NAME] TUI
 openclaw-tui
 # Or:
-docker exec -it openclaw openclaw
+openclaw
 
 # View logs
-docker logs -f openclaw
+journalctl -u openclaw -f
 
-# Restart container
-docker-compose restart
+# Restart service
+openclaw gateway restart
 
 # Update workspace
 cd ~/.openclaw/workspace && git pull
 
-# Update container
-docker-compose pull && docker-compose down && docker-compose up -d
+# Update OpenClaw
+npm i -g openclaw@latest && openclaw gateway restart
 
-# Check container status
-docker ps
+# Check service status
+openclaw gateway status
 
 # Check VM from debian host
 virsh list
@@ -973,11 +971,11 @@ virsh list
 You've successfully:
 - ✅ Created KVM VM on debian host
 - ✅ Installed Tailscale for remote access
-- ✅ Installed Docker and Docker Compose
+- ✅ Installed Node.js and OpenClaw (`npm i -g openclaw`)
 - ✅ Created persistent volume structure
 - ✅ Cloned workspace from GitHub
 - ✅ Configured credentials (.env)
-- ✅ Deployed [BRAND_NAME] container
+- ✅ Deployed [BRAND_NAME] service
 - ✅ Verified end-to-end functionality
 
 Your personal development environment is ready for Phase 1 design partner deployments!

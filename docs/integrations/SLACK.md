@@ -192,7 +192,7 @@ slack:
 
 ```bash
 # Restart OpenClaw services
-docker-compose restart api worker
+openclaw gateway restart
 
 # Or if running directly
 systemctl restart openclaw-api
@@ -241,7 +241,7 @@ If event subscriptions are enabled:
 1. Mention the bot: `@OpenClaw status`
 2. Check OpenClaw logs for the event:
    ```bash
-   docker-compose logs -f api | grep slack
+   journalctl -u openclaw | grep slack
    ```
 
 ## Common Issues and Troubleshooting
@@ -301,7 +301,7 @@ curl https://slack.com/api/conversations.list \
 ```bash
 # Enable debug logging
 export OPENCLAW_LOG_LEVEL=DEBUG
-docker-compose restart api
+openclaw gateway restart
 ```
 
 ### Issue 5: Rate Limiting
@@ -437,7 +437,7 @@ For buttons, menus, and other interactive elements:
 
 If you encounter issues not covered in this guide:
 
-1. Check OpenClaw logs: `docker-compose logs -f api`
+1. Check OpenClaw logs: `journalctl -u openclaw`
 2. Review Slack API logs in your app settings
 3. Search existing GitHub issues
 4. Create a new issue with:

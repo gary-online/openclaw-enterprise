@@ -35,7 +35,7 @@ This roadmap outlines a realistic, customer-driven path to launch OpenClaw Enter
   - 4 CPU cores, 8GB RAM minimum
   - Ubuntu 24.04 LTS
   - 100GB SSD storage
-- [ ] Install Docker and Docker Compose
+- [ ] Install Node.js and OpenClaw (`npm i -g openclaw`)
 - [ ] Configure Tailscale for secure access
 - [ ] Set up automatic backups (daily snapshots)
 - [ ] Document exact setup steps
@@ -46,7 +46,7 @@ This roadmap outlines a realistic, customer-driven path to launch OpenClaw Enter
   - Anthropic API key
   - Brave Search API key
   - Any other service keys
-- [ ] Start services: `docker-compose up -d`
+- [ ] Start services: `openclaw gateway start`
 - [ ] Verify all health checks pass
 - [ ] Test CLI access: `openclaw chat "Hello"`
 
@@ -194,7 +194,7 @@ For each candidate, evaluate:
 
 #### Week 5: Infrastructure Setup
 - [ ] Provision dedicated VM for partner (same specs as Phase 0)
-- [ ] Install Docker, Docker Compose, Tailscale
+- [ ] Install Node.js, OpenClaw (`npm i -g openclaw`), Tailscale
 - [ ] Clone OpenClaw and configure `openclaw.json`
 - [ ] Create partner-specific workspace
 - [ ] Set up automatic backups
@@ -458,7 +458,7 @@ CREATE TABLE integrations (
 - [ ] Configure log aggregation (ELK or Loki)
 - [ ] Set up alerts (PagerDuty or equivalent)
 
-#### Docker Image Updates
+#### OpenClaw Package Updates
 - [ ] Multi-stage build for smaller images
 - [ ] Health check endpoints
 - [ ] Graceful shutdown handling
@@ -481,7 +481,7 @@ spec:
       labels:
         app: openclaw-gateway
     spec:
-      containers:
+      services:
       - name: openclaw
         image: openclaw/gateway:latest
         env:
@@ -814,7 +814,7 @@ spec:
 #### VM Rebuild Steps
 1. **Provision VM** (30 minutes)
    - Create account on DigitalOcean/Hetzner/Linode
-   - Choose "Docker" droplet or install Docker manually
+   - Choose Ubuntu 22.04 droplet
    - Select 4 CPU, 8GB RAM, 100GB SSD
    - Choose region closest to you
    - Set up SSH keys
@@ -824,13 +824,9 @@ spec:
    # Update system
    sudo apt update && sudo apt upgrade -y
 
-   # Install Docker
-   curl -fsSL https://get.docker.com -o get-docker.sh
-   sudo sh get-docker.sh
-   sudo usermod -aG docker $USER
-
-   # Install Docker Compose
-   sudo apt install docker-compose-plugin -y
+   # Install Node.js
+   # Install Node.js Compose
+   npm i -g openclaw
 
    # Install Tailscale
    curl -fsSL https://tailscale.com/install.sh | sh
@@ -853,10 +849,10 @@ spec:
    nano openclaw.json  # Add your API keys
 
    # Start services
-   docker-compose up -d
+   openclaw gateway start
 
    # Check logs
-   docker-compose logs -f
+   journalctl -u openclaw -f
    ```
 
 4. **Configure Backups** (30 minutes)
@@ -997,7 +993,7 @@ Comment or DM if interested.
 
 **Week 5: Infrastructure (4 hours per partner)**
 - [ ] Provision VM
-- [ ] Install Docker, Tailscale
+- [ ] Install Node.js, OpenClaw (`npm i -g openclaw`), Tailscale
 - [ ] Clone OpenClaw
 - [ ] Create workspace: `~/.openclaw/workspaces/[partner-name]/`
 - [ ] Configure `openclaw.json` with their tenant ID

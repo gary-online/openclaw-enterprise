@@ -366,7 +366,7 @@ teams:
 
 ```bash
 # Restart OpenClaw services
-docker-compose restart api worker
+openclaw gateway restart
 
 # Or if running directly
 systemctl restart openclaw-api
@@ -462,7 +462,7 @@ curl -X POST http://localhost:8000/api/v1/teams/send-card \
 3. Verify you receive a response
 4. Check OpenClaw logs:
    ```bash
-   docker-compose logs -f api | grep teams
+   journalctl -u openclaw | grep teams
    ```
 
 ### Test 5: List Teams and Channels
@@ -755,7 +755,7 @@ curl -X POST https://graph.microsoft.com/v1.0/teams/{team-id}/sendActivityNotifi
 
 For issues not covered in this guide:
 
-1. Check OpenClaw logs: `docker-compose logs -f api`
+1. Check OpenClaw logs: `journalctl -u openclaw`
 2. Review Azure AD sign-in logs
 3. Check Bot Framework activity logs
 4. Search GitHub issues or create new one with:

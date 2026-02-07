@@ -148,7 +148,7 @@ vim ~/.openclaw/workspace/AGENTS.md
 git commit -am "Add CustomerSupportAgent"
 
 # OpenClaw automatically picks up changes
-# (or restart container for immediate effect)
+# (or restart service: openclaw gateway restart)
 ```
 
 ## Competitive Differentiation

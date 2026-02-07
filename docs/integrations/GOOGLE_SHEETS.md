@@ -315,7 +315,7 @@ google_sheets:
     # Path to service account JSON file
     credentials_file: ${GOOGLE_APPLICATION_CREDENTIALS}
 
-    # Or use JSON directly (for containerized environments)
+    # Or use JSON directly (for headless environments)
     credentials_json: ${GOOGLE_CREDENTIALS_JSON}
 
     # OAuth scopes
@@ -393,7 +393,7 @@ pip install -r requirements.txt
 
 ```bash
 # Restart OpenClaw services
-docker-compose restart api worker
+openclaw gateway restart
 
 # Or if running directly
 systemctl restart openclaw-api
@@ -1117,7 +1117,7 @@ decrypted = cipher.decrypt(encrypted)
 
 For issues not covered in this guide:
 
-1. Check logs: `docker-compose logs -f api | grep sheets`
+1. Check logs: `journalctl -u openclaw | grep sheets`
 2. Enable debug mode:
    ```yaml
    google_sheets:

@@ -68,8 +68,8 @@ Phase 0 provides a personal development environment for:
 │                  │  on debian host      │                       │
 │                  │                      │                       │
 │                  │  ┌────────────────┐  │                       │
-│                  │  │    Docker      │  │                       │
-│                  │  │   Container    │  │                       │
+│                  │  │   OpenClaw     │  │                       │
+│                  │  │    Service     │  │                       │
 │                  │  │                │  │                       │
 │                  │  │  [BRAND_NAME]  │  │                       │
 │                  │  │   Gateway      │  │                       │
@@ -93,8 +93,8 @@ Phase 0 provides a personal development environment for:
 | **debian Host** | Physical desktop (100.126.130.17) |
 | **KVM/libvirt** | VM hypervisor on debian |
 | **openclaw-vm** | Ubuntu VM guest, Tailscale networked |
-| **Docker** | Container runtime on VM |
-| **[BRAND_NAME] Container** | ghcr.io/openclaw/openclaw:latest |
+| **Node.js** | Runtime for OpenClaw npm package |
+| **[BRAND_NAME] Package** | openclaw (npm) |
 | **Persistent Volumes** | workspace/, credentials/, logs/ |
 | **Tailscale VPN** | Secure access from laptop/desktop |
 
@@ -153,7 +153,7 @@ Phase 1 validates the business model with real customers:
 │    │ s-2vcpu-4gb     │ │ s-2vcpu-4gb     │ │ t3.medium       │ │
 │    │                 │ │                 │ │                 │ │
 │    │ ┌─────────────┐ │ │ ┌─────────────┐ │ │ ┌─────────────┐ │ │
-│    │ │   Docker    │ │ │ │   Docker    │ │ │ │   Docker    │ │ │
+│    │ │  OpenClaw   │ │ │ │  OpenClaw   │ │ │ │  OpenClaw   │ │ │
 │    │ │             │ │ │ │             │ │ │ │             │ │ │
 │    │ │ [BRAND_NAME]│ │ │ │ [BRAND_NAME]│ │ │ │ [BRAND_NAME]│ │ │
 │    │ │   Gateway   │ │ │ │   Gateway   │ │ │ │   Gateway   │ │ │
@@ -194,8 +194,8 @@ Phase 1 validates the business model with real customers:
 | **Cloud Provider** | Digital Ocean or AWS |
 | **VM Size** | 2 vCPU, 4GB RAM (s-2vcpu-4gb / t3.medium) |
 | **OS** | Ubuntu 22.04 LTS |
-| **Docker** | Latest stable |
-| **[BRAND_NAME] Container** | ghcr.io/openclaw/openclaw:latest |
+| **Node.js** | v22 LTS |
+| **[BRAND_NAME] Package** | openclaw (npm) |
 | **Networking** | Public IP, optional subdomain (customer.openclaw.io) |
 | **SSL** | Let's Encrypt (manual setup initially) |
 | **Deployment** | Automated via deploy-design-partner.sh |
@@ -208,8 +208,8 @@ Phase 1 validates the business model with real customers:
 
 # Script automates:
 # 1. Cloud VM provisioning
-# 2. Docker + dependencies installation
-# 3. [BRAND_NAME] container deployment
+# 2. Node.js + OpenClaw installation
+# 3. [BRAND_NAME] service deployment
 # 4. Workspace template initialization
 # 5. Credentials template creation
 # 6. Access instructions generation
@@ -230,7 +230,7 @@ Phase 1 validates the business model with real customers:
 - **Manual Overhead**: Each deployment requires script run + onboarding
 - **No Resource Sharing**: Inefficient use of compute
 - **Scaling Limit**: Hard to manage beyond ~10 customers
-- **Update Complexity**: Must update containers individually
+- **Update Complexity**: Must update each VM individually
 - **Cost**: ~$24/month per customer (2 vCPU, 4GB RAM)
 
 **Decision Rationale:** Phase 1 is about validation, not scale. We need:
@@ -347,7 +347,7 @@ External Services:
 |-----------|---------|
 | **Orchestration** | Kubernetes (GKE, EKS, or AKS) |
 | **Node Pool** | Auto-scaling 3-20 nodes |
-| **Per-Customer Pod** | [BRAND_NAME] container with resource limits |
+| **Per-Customer Pod** | [BRAND_NAME] instance with resource limits |
 | **Namespace Isolation** | One namespace per customer |
 | **Storage** | Persistent Volume Claims (PVC) for workspaces |
 | **Secrets Management** | Kubernetes Secrets + Vault integration |
@@ -420,7 +420,7 @@ Security Layers:
 ├────────────────────────────────────┤
 │ 2. VM Isolation (KVM)             │ Protect host system
 ├────────────────────────────────────┤
-│ 3. Docker Container               │ Limit filesystem access
+│ 3. Process Isolation               │ Limit filesystem access
 ├────────────────────────────────────┤
 │ 4. Git Secrets (.gitignore)       │ No credentials in repo
 └────────────────────────────────────┘
@@ -435,7 +435,7 @@ Security Layers:
 ├────────────────────────────────────┤
 │ 2. SSH Key Auth                   │ No password login
 ├────────────────────────────────────┤
-│ 3. Docker Isolation               │ Per-customer container
+│ 3. VM Isolation                    │ Per-customer VM
 ├────────────────────────────────────┤
 │ 4. Customer-owned Credentials     │ Never see their API keys
 ├────────────────────────────────────┤
@@ -475,7 +475,7 @@ Developer (Laptop)
 GitHub Repository
     ↓ git pull (manual SSH)
 Personal VM
-    ↓ Docker exec
+    ↓ openclaw CLI
 [BRAND_NAME] processes config
 ```
 
@@ -486,7 +486,7 @@ Us (Deployment)
 Cloud VM (per customer)
     ↓ Onboarding call
 Customer customizes workspace
-    ↓ docker restart
+    ↓ openclaw gateway restart
 [BRAND_NAME] serves customer
 ```
 
@@ -591,7 +591,7 @@ PersistentVolume (per namespace):
 | **Networking** | Tailscale | Public IP + Firewall | Ingress + LB |
 | **Storage** | Local disk | Cloud volume | PVC |
 | **Secrets** | .env file | .env file | K8s Secrets + Vault |
-| **Monitoring** | docker logs | docker logs | Prometheus + Grafana |
+| **Monitoring** | journalctl | journalctl | Prometheus + Grafana |
 | **Deployment** | Manual | Bash script | API + Helm |
 | **Updates** | Manual pull | Per-VM SSH | Rolling update |
 | **Backup** | Git + manual | Per-VM snapshots | Automated snapshots |
@@ -637,8 +637,8 @@ If customer truly needs more, they're not a design partner—they're a Phase 2 c
 ```bash
 # Per customer VM:
 ssh openclaw@<customer-ip>
-docker pull ghcr.io/openclaw/openclaw:latest
-docker-compose down && docker-compose up -d
+npm i -g openclaw@latest
+openclaw gateway restart
 ```
 
 Annoying for 10 customers, but acceptable for 3-5 during pilot.

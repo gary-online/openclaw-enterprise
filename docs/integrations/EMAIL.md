@@ -639,7 +639,7 @@ Create `templates/email/default.html`:
 
 ```bash
 # Restart OpenClaw services
-docker-compose restart api worker
+openclaw gateway restart
 
 # Or if running directly
 systemctl restart openclaw-api
@@ -889,7 +889,7 @@ nslookup imap.gmail.com
 sudo apt-get update
 sudo apt-get install ca-certificates
 
-# Alpine (Docker)
+# Alpine (lightweight environments)
 apk update && apk add ca-certificates
 ```
 
@@ -1114,7 +1114,7 @@ sync:
 
 For issues not covered in this guide:
 
-1. Check logs: `docker-compose logs -f api | grep email`
+1. Check logs: `journalctl -u openclaw | grep email`
 2. Enable debug mode:
    ```yaml
    email:

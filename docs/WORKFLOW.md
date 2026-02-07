@@ -6,14 +6,14 @@
 
 ### What Happened
 The original personal development VM (`openclaw-vm` at `100.70.114.86`) has been destroyed. This VM previously hosted:
-- Docker container running [BRAND_NAME]
+- [BRAND_NAME] installed as npm package (`npm i -g openclaw`)
 - Workspace cloned from GitHub
 - Development environment with Tailscale networking
 
 ### Next Steps
 To rebuild the infrastructure:
 1. Follow the **docs/SETUP.md** guide for complete VM rebuild instructions
-2. The guide covers KVM VM creation, Docker installation, [BRAND_NAME] deployment, and workspace setup
+2. The guide covers KVM VM creation, OpenClaw installation, [BRAND_NAME] deployment, and workspace setup
 3. After rebuild, all git workflows and operations documented below remain relevant
 
 ### Why This Doesn't Impact Design Partners
@@ -29,8 +29,8 @@ Design partner deployments (Phase 1) use separate cloud VMs, each isolated per c
 | Check Tailscale | `tailscale status` |
 | Push changes | `git add -A && git commit -m "msg" && git push` |
 | Pull on VM | `cd ~/.openclaw/workspace && git pull` |
-| Access OpenClaw TUI | `docker exec -it openclaw openclaw` |
-| View container logs | `docker logs -f openclaw` |
+| Access OpenClaw TUI | `openclaw` |
+| View service logs | `journalctl -u openclaw -f` |
 
 ---
 
@@ -73,7 +73,7 @@ git pull
 #### 4. Interact with OpenClaw
 ```bash
 # While SSH'd into VM
-docker exec -it openclaw openclaw
+openclaw
 ```
 
 ---
@@ -162,32 +162,32 @@ ssh-copy-id gary@100.70.114.86
 
 ---
 
-## Docker Operations (On VM)
+## OpenClaw Service Operations (On VM)
 
 ### View Running Containers
 ```bash
-docker ps
+openclaw gateway status
 ```
 
-### View Container Logs
+### View Service Logs
 ```bash
-docker logs openclaw
-docker logs -f openclaw  # follow mode
+journalctl -u openclaw
+journalctl -u openclaw -f  # follow mode
 ```
 
 ### Restart OpenClaw
 ```bash
-docker restart openclaw
+openclaw gateway restart
 ```
 
 ### Access OpenClaw Shell
 ```bash
-docker exec -it openclaw /bin/sh
+# OpenClaw runs directly on the VM - use your normal shell
 ```
 
 ### Access OpenClaw TUI
 ```bash
-docker exec -it openclaw openclaw
+openclaw
 ```
 
 ---
@@ -233,17 +233,17 @@ git pull --rebase
 git push
 ```
 
-### Docker Container Not Running
+### OpenClaw Service Not Running
 ```bash
 # On VM
-docker ps -a  # See all containers
-docker start openclaw
+openclaw gateway status  # Check service status
+openclaw gateway start
 ```
 
 ### Changes Not Reflected in OpenClaw
 1. Make sure you pushed: `git status`
 2. Pull on VM: `cd ~/.openclaw/workspace && git pull`
-3. Some changes may require container restart: `docker restart openclaw`
+3. Some changes may require service restart: `openclaw gateway restart`
 
 ---
 
@@ -298,8 +298,8 @@ Phase 1 involves deploying dedicated cloud VMs for design partner customers. Eac
 
 The script automates:
 - Cloud VM provisioning (Digital Ocean or AWS)
-- Docker installation
-- [BRAND_NAME] container deployment
+- OpenClaw installation (`npm i -g openclaw`)
+- [BRAND_NAME] service deployment
 - Workspace template initialization
 - Credential configuration setup
 - Access instruction generation
@@ -324,11 +324,11 @@ After the script completes:
    # SSH to customer VM
    ssh -i ~/.ssh/openclaw-deploy-key openclaw@<VM_IP>
 
-   # Check container status
-   docker ps
+   # Check service status
+   openclaw gateway status
 
    # View logs
-   docker logs openclaw
+   journalctl -u openclaw
    ```
 
 #### 3. Workspace Customization Workflow
@@ -366,9 +366,9 @@ During onboarding, guide customer through:
 
 4. **Apply Changes**:
    ```bash
-   # Restart container to pick up changes
+   # Restart service to pick up changes
    cd /home/openclaw
-   docker-compose restart
+   openclaw gateway restart
    ```
 
 #### 4. Tracking Design Partners
@@ -424,13 +424,13 @@ ls ~/.ssh/openclaw-deploy-key*
 cat design-partners/<customer>/vm-info.txt
 ```
 
-#### Container Won't Start
+#### Service Won't Start
 ```bash
 # SSH to customer VM
 ssh -i ~/.ssh/openclaw-deploy-key openclaw@<VM_IP>
 
-# Check Docker logs
-docker logs openclaw
+# Check OpenClaw logs
+journalctl -u openclaw
 
 # Common issues:
 # 1. Missing credentials - check .env file

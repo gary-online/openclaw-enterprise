@@ -116,7 +116,7 @@ Instead of the traditional "build first, sell later" SaaS playbook, we're follow
 
 **Implementation:**
 - One VM per customer (Digital Ocean, AWS, or customer-provided infrastructure)
-- Manual deployment process (Ansible/Docker scripts)
+- Manual deployment process (Ansible scripts + npm package installation)
 - Custom configuration per customer (their Slack workspace, email accounts, credentials)
 - Direct support via shared Slack channel
 - Monthly invoicing ($500-1,500/month depending on usage)

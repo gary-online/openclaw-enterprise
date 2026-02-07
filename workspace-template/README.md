@@ -74,7 +74,7 @@ git commit -m "Updated email triage rules"
 
 # Restart to apply (if not auto-reloading)
 cd ~/
-docker-compose restart
+openclaw gateway restart
 ```
 
 ## Common Customizations
@@ -113,7 +113,7 @@ Review progress, issues, and improvements
 ### Documentation
 - Deployment guide: `/home/gary/Projects/openclaw-enterprise/docs/SETUP.md`
 - Integration guides: `/home/gary/Projects/openclaw-enterprise/docs/integrations/`
-- Troubleshooting: Check `docker logs openclaw`
+- Troubleshooting: Check `journalctl -u openclaw` or `openclaw gateway status`
 
 ### Contact
 - **Email:** gary@openclaw.io

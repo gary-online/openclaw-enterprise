@@ -500,7 +500,7 @@ Review monthly to track patterns and optimize usage.
 
 ### Getting Help
 If you can't resolve an issue:
-1. Check logs: `docker logs openclaw`
+1. Check logs: `journalctl -u openclaw` or `openclaw gateway status`
 2. Email gary@openclaw.io with error details
 3. We'll troubleshoot during next check-in call
 

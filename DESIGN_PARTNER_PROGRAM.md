@@ -117,7 +117,7 @@ Cloud VM Specs:
 - Provider: Digital Ocean or AWS (depends on region/needs)
 - Size: 4GB RAM, 2 vCPU, 50GB SSD
 - OS: Ubuntu Server 22.04 LTS
-- Docker: OpenClaw container + supporting services
+- OpenClaw: Installed as npm package (`npm i -g openclaw`)
 - Networking: Dedicated subdomain, HTTPS via Let's Encrypt
 - Backup: Daily snapshots for disaster recovery
 - Monitoring: Uptime checks, error alerts
