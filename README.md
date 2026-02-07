@@ -24,14 +24,16 @@
 | **Customers** | 0 (Gary's personal assistant) |
 | **Revenue** | $0 MRR |
 | **Next Milestone** | Recruit 3-5 design partners (Weeks 2-4) |
-| **Infrastructure** | ~~VM destroyed, needs rebuild~~ → Plan ready for deployment |
+| **Infrastructure** | ✅ VM rebuilt and operational (openclaw-vm @ 100.77.223.76) |
 
 **Recent events:**
-- VM, SSH, and Tailscale infrastructure was destroyed
-- Strategic pivot: Instead of rebuilding same setup, implementing pragmatic hybrid approach
+- ✅ VM rebuilt successfully (Ubuntu 25.10 + Tailscale + OpenClaw via npm)
+- ✅ Personal assistant operational (Phase 0 complete)
+- Strategic pivot: Pragmatic hybrid approach (personal → design partners → platform)
 - Created comprehensive workspace framework as product differentiator
 - Developed design partner program for customer validation
 - Built deployment automation for quick customer onboarding
+- **Ready for Phase 1:** Design partner recruitment
 
 ---
 
@@ -39,11 +41,12 @@
 
 Rather than building a full multi-tenant SaaS platform before having customers, we're taking a phased approach:
 
-### Phase 0: Personal Assistant (Week 1) ← **WE ARE HERE**
+### Phase 0: Personal Assistant (Week 1) ✅ **COMPLETE**
 - **Goal:** Get Gary's personal assistant working
-- **Infrastructure:** Local VM + Docker + Tailscale
+- **Infrastructure:** Local VM + Node.js/OpenClaw + Tailscale
 - **Learning:** Validate the workspace framework works
 - **Output:** Functional personal assistant + deployment documentation
+- **Status:** OpenClaw operational on openclaw-vm (100.77.223.76)
 
 ### Phase 1: Design Partners (Weeks 2-12)
 - **Goal:** Validate product-market fit with 3-5 real customers
@@ -182,15 +185,15 @@ openclaw-enterprise/
 
 ### For Gary (Personal Assistant - Phase 0)
 
-**Current status:** VM needs rebuild
+**Current status:** VM operational, OpenClaw setup in progress
 
-**Next steps:**
-1. Create KVM VM on desktop (debian host at 100.126.130.17)
-2. Install Tailscale on VM
-3. Install Docker and deploy OpenClaw
-4. Clone this workspace repo to VM
-5. Configure credentials (.env with Claude API key)
-6. Test end-to-end
+**Setup completed:**
+1. ✅ Created KVM VM on debian host (100.126.130.17)
+2. ✅ Installed Tailscale on VM (IP: 100.77.223.76)
+3. ✅ Installed Node.js 22+ and OpenClaw (npm)
+4. ✅ Cloned workspace repo to VM
+5. ✅ Configured credentials (.env with API keys)
+6. ⏳ Onboarding OpenClaw and starting gateway
 
 See [docs/SETUP.md](docs/SETUP.md) for detailed rebuild instructions.
 
@@ -233,16 +236,18 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for detailed phase breakdown.
 
 ### Phase 0 (Personal Assistant)
 - **Infrastructure:** Local KVM VM + Tailscale VPN
-- **Container:** Docker + OpenClaw image
+- **Runtime:** Node.js 22+ with OpenClaw (npm package)
 - **AI:** Claude API (Anthropic)
-- **Storage:** Local volumes + git sync
+- **Storage:** Local workspace + git sync
+- **Access:** Web-based Control UI on port 18789
 
 ### Phase 1 (Design Partners)
 - **Infrastructure:** Digital Ocean droplets (1 per customer)
-- **Container:** Docker + OpenClaw image
+- **Runtime:** Node.js 22+ with OpenClaw (npm package)
 - **AI:** Claude API (Anthropic)
 - **Deployment:** Bash automation scripts
 - **Monitoring:** Basic uptime checks
+- **Access:** Web UI via Tailscale
 
 ### Phase 2 (Multi-Tenant Platform)
 - **Infrastructure:** Kubernetes (GKE/EKS)

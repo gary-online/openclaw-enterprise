@@ -2,7 +2,7 @@
 
 > **Purpose:** Complete instructions to rebuild the personal development VM from scratch on the debian host (100.126.130.17).
 
-This guide provides end-to-end instructions for recreating the [BRAND_NAME] development environment using KVM, Tailscale, Docker, and persistent volumes.
+This guide provides end-to-end instructions for recreating the [BRAND_NAME] development environment using KVM, Tailscale, Node.js, and OpenClaw (npm package).
 
 ---
 
@@ -10,13 +10,13 @@ This guide provides end-to-end instructions for recreating the [BRAND_NAME] deve
 
 We're building:
 - **KVM Virtual Machine** on debian host (100.126.130.17)
-- **Ubuntu 22.04 LTS** guest OS
+- **Ubuntu 25.10** guest OS
 - **Tailscale VPN** for remote access
-- **Docker** container runtime
-- **[BRAND_NAME] container** with persistent volumes
+- **Node.js 22+** runtime environment
+- **OpenClaw** (installed via npm)
 - **Workspace** cloned from GitHub
 
-After setup, you'll access [BRAND_NAME] from laptop/desktop via Tailscale.
+After setup, you'll access OpenClaw gateway from laptop/desktop via Tailscale.
 
 ---
 
@@ -222,54 +222,38 @@ ssh gary@100.70.XXX.XXX
 
 ---
 
-## Step 3: Install Docker on VM
+## Step 3: Install Node.js and OpenClaw
 
 Still SSH'd into the VM:
 
-### 3.1 Install Docker
+### 3.1 Install Node.js 22+
 
 ```bash
 # Update system
 sudo apt update
 sudo apt upgrade -y
 
-# Install Docker using official script
-curl -fsSL https://get.docker.com -o get-docker.sh
-sudo sh get-docker.sh
-rm get-docker.sh
-
-# Add user to docker group (avoid sudo for docker commands)
-sudo usermod -aG docker gary
+# Install Node.js 22 from NodeSource
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
 
 # Verify installation
-docker --version
-
-# Log out and back in for group changes:
-exit
+node --version  # Should show v22.x.x
+npm --version
 ```
 
-Re-SSH to VM:
-```bash
-ssh gary@100.70.XXX.XXX  # Use Tailscale IP
-```
-
-### 3.2 Test Docker
+### 3.2 Install OpenClaw
 
 ```bash
-# Test Docker without sudo
-docker run hello-world
+# Install OpenClaw globally via npm
+sudo npm install -g openclaw@latest
 
-# Should see "Hello from Docker!" message
+# Verify installation
+openclaw --version
+which openclaw
 ```
 
-### 3.3 Install Docker Compose
-
-```bash
-sudo apt install docker-compose -y
-
-# Verify
-docker-compose --version
-```
+OpenClaw is now installed! The executable is available at `/usr/bin/openclaw` or `/usr/local/bin/openclaw`.
 
 ---
 
@@ -411,123 +395,86 @@ grep ANTHROPIC_API_KEY ~/.openclaw/credentials/.env
 
 ---
 
-## Step 7: Deploy [BRAND_NAME] Container
+## Step 7: Configure and Start OpenClaw
 
-### 7.1 Create docker-compose.yml
+### 7.1 Onboard OpenClaw
 
-```bash
-cd ~
-nano docker-compose.yml
-```
-
-Add the following:
-```yaml
-version: '3.8'
-
-services:
-  openclaw:
-    image: ghcr.io/openclaw/openclaw:latest
-    container_name: openclaw
-    restart: unless-stopped
-    volumes:
-      - /home/gary/.openclaw/workspace:/workspace:rw
-      - /home/gary/.openclaw/credentials:/credentials:ro
-      - /home/gary/.openclaw/logs:/logs:rw
-    environment:
-      - OPENCLAW_WORKSPACE=/workspace
-      - OPENCLAW_CREDENTIALS=/credentials
-    ports:
-      - "127.0.0.1:8080:18789"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-```
-
-Save and exit.
-
-**Key points:**
-- Mounts workspace/ as read-write
-- Mounts credentials/ as read-only
-- Binds port 8080 (host) to 18789 (container)
-- Restricts port to localhost (127.0.0.1) for security
-- Limits log file size to prevent disk fill
-
-### 7.2 Pull [BRAND_NAME] Image
+Run the onboarding process to set up OpenClaw as a daemon:
 
 ```bash
-cd ~
-docker-compose pull
+openclaw onboard --install-daemon
 ```
 
-This downloads the latest [BRAND_NAME] image (~1-2 GB).
+This will:
+- Configure OpenClaw settings
+- Set up API keys (use your Anthropic API key from ~/.openclaw/credentials/.env)
+- Install the OpenClaw daemon service
+- Create configuration files
 
-### 7.3 Start Container
+Follow the interactive prompts.
+
+### 7.2 Configure Channels (Optional)
+
+To set up messaging channels (Slack, Teams, etc.):
 
 ```bash
-docker-compose up -d
+openclaw channels login
 ```
 
-The `-d` flag runs in detached mode (background).
+Skip this for now if you just want to use the web interface.
 
-### 7.4 Verify Container is Running
+### 7.3 Start the Gateway
+
+Start the OpenClaw gateway on port 18789:
 
 ```bash
-# Check running containers
-docker ps
-
-# Should see:
-# CONTAINER ID   IMAGE                            STATUS        PORTS
-# xxxxx          ghcr.io/openclaw/openclaw:latest Up X minutes  127.0.0.1:8080->18789/tcp
-
-# Check logs
-docker logs openclaw
-
-# Follow logs in real-time (Ctrl+C to exit)
-docker logs -f openclaw
+openclaw gateway --port 18789 &
 ```
 
-Look for startup messages indicating successful initialization.
+The `&` runs it in the background. Alternatively, use a service manager or screen/tmux session.
+
+### 7.4 Verify Gateway is Running
+
+Check if the gateway is running:
+
+```bash
+# Check process
+ps aux | grep openclaw
+
+# Check port is listening
+sudo netstat -tlnp | grep 18789
+# Or:
+sudo lsof -i :18789
+```
+
+You should see the OpenClaw gateway process listening on port 18789.
 
 ---
 
-## Step 8: Test [BRAND_NAME] Access
+## Step 8: Test OpenClaw Access
 
-### 8.1 Access via Docker Exec
+### 8.1 Access via Web Browser
 
-```bash
-# Interactive CLI access
-docker exec -it openclaw openclaw
-```
+From your laptop/desktop (connected via Tailscale):
 
-You should see the [BRAND_NAME] TUI (text user interface).
+1. Get the VM's Tailscale IP (e.g., 100.77.223.76)
+2. Open browser to: `http://100.77.223.76:18789/`
+3. You should see the OpenClaw Control UI
 
-Try sending a test message:
-```
-> Hello, what can you do?
-```
+**Note:** If you want to access from the VM itself, use: `http://127.0.0.1:18789/`
 
-[BRAND_NAME] should respond based on workspace configuration.
+### 8.2 Test Basic Functionality
 
-Type `exit` or Ctrl+D to exit the TUI.
+In the OpenClaw web interface:
 
-### 8.2 Verify Workspace is Loaded
+1. Send a test message: "Hello, what can you do?"
+2. OpenClaw should respond based on your workspace configuration
+3. Try asking: "What files are in my workspace?"
+4. Try asking: "Read AGENTS.md and tell me about the agents"
 
-In the [BRAND_NAME] TUI:
-```
-> What files are in my workspace?
-```
+### 8.3 Verify Workspace Integration
 
-It should list files from the cloned GitHub repository.
-
-### 8.3 Test Agent Definitions
-
-```
-> Tell me about the agents defined in AGENTS.md
-```
-
-It should read and summarize the agent definitions from workspace.
+OpenClaw should be able to read and interact with files in `~/.openclaw/workspace/`, which contains your cloned repository with AGENTS.md, SOUL.md, etc.
 
 ---
 
