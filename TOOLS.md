@@ -1,5 +1,7 @@
 # TOOLS.md - Local Notes
 
+> **Note:** This is the workspace configuration framework for [BRAND_NAME]. In Phase 0, this is Gary's local tool configuration. In Phase 1+, each customer will have their own TOOLS.md defining their integrations (email, Slack, Google Sheets, etc.). See [WORKSPACE_FRAMEWORK.md](WORKSPACE_FRAMEWORK.md) and [workspace-template/TOOLS.md](workspace-template/TOOLS.md) for the customer-facing version.
+
 Skills define _how_ tools work. This file is for _your_ specifics — the stuff that's unique to your setup.
 
 ## What Goes Here

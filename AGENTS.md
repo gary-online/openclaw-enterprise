@@ -1,5 +1,7 @@
 # AGENTS.md - Your Workspace
 
+> **Note:** This is the workspace configuration framework for [BRAND_NAME]. In Phase 0, this configures Gary's personal assistant. In Phase 1+, each customer will get their own customizable workspace. See [WORKSPACE_FRAMEWORK.md](WORKSPACE_FRAMEWORK.md) for details on how this becomes our product differentiator.
+
 This folder is home. Treat it that way.
 
 ## First Run

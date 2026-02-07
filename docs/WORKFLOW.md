@@ -1,5 +1,26 @@
 # Development Workflow Guide
 
+## Rebuilding Infrastructure
+
+> **Current Status:** The personal VM was destroyed and needs to be rebuilt from scratch.
+
+### What Happened
+The original personal development VM (`openclaw-vm` at `100.70.114.86`) has been destroyed. This VM previously hosted:
+- Docker container running [BRAND_NAME]
+- Workspace cloned from GitHub
+- Development environment with Tailscale networking
+
+### Next Steps
+To rebuild the infrastructure:
+1. Follow the **docs/SETUP.md** guide for complete VM rebuild instructions
+2. The guide covers KVM VM creation, Docker installation, [BRAND_NAME] deployment, and workspace setup
+3. After rebuild, all git workflows and operations documented below remain relevant
+
+### Why This Doesn't Impact Design Partners
+Design partner deployments (Phase 1) use separate cloud VMs, each isolated per customer. The personal development VM destruction does not affect customer deployments.
+
+---
+
 ## Quick Reference
 
 | Task | Command |
@@ -256,3 +277,183 @@ git pull
 ```
 
 This prevents merge conflicts.
+
+---
+
+## Design Partner Deployment
+
+### Overview
+Phase 1 involves deploying dedicated cloud VMs for design partner customers. Each customer gets their own isolated [BRAND_NAME] instance.
+
+### Deployment Process
+
+#### 1. Using the Deployment Script
+```bash
+# Deploy to Digital Ocean (default)
+./deploy-design-partner.sh acmecorp john@acme.com
+
+# Deploy to AWS
+./deploy-design-partner.sh acmecorp john@acme.com aws
+```
+
+The script automates:
+- Cloud VM provisioning (Digital Ocean or AWS)
+- Docker installation
+- [BRAND_NAME] container deployment
+- Workspace template initialization
+- Credential configuration setup
+- Access instruction generation
+
+#### 2. Post-Deployment Steps
+After the script completes:
+
+1. **Configure DNS** (manual step):
+   ```bash
+   # Add A record in your DNS provider:
+   # acmecorp.openclaw.io -> VM_IP_ADDRESS
+   ```
+
+2. **Customer Onboarding Call**:
+   - Walk through workspace customization
+   - Help configure credentials (.env file)
+   - Test first agent execution
+   - Answer questions about AGENTS.md, SOUL.md, etc.
+
+3. **Verify Deployment**:
+   ```bash
+   # SSH to customer VM
+   ssh -i ~/.ssh/openclaw-deploy-key openclaw@<VM_IP>
+
+   # Check container status
+   docker ps
+
+   # View logs
+   docker logs openclaw
+   ```
+
+#### 3. Workspace Customization Workflow
+
+During onboarding, guide customer through:
+
+1. **Review Default Workspace**:
+   ```bash
+   cd /home/openclaw/.openclaw/workspace
+   ls -la
+   # AGENTS.md, SOUL.md, IDENTITY.md, TOOLS.md, USER.md
+   ```
+
+2. **Customize for Their Use Case**:
+   ```bash
+   # Edit agent definitions
+   nano AGENTS.md
+
+   # Adjust communication style
+   nano SOUL.md
+
+   # Configure available tools
+   nano TOOLS.md
+   ```
+
+3. **Set Up Credentials**:
+   ```bash
+   # Copy template
+   cp /home/openclaw/.openclaw/credentials/.env.template \
+      /home/openclaw/.openclaw/credentials/.env
+
+   # Add API keys
+   nano /home/openclaw/.openclaw/credentials/.env
+   ```
+
+4. **Apply Changes**:
+   ```bash
+   # Restart container to pick up changes
+   cd /home/openclaw
+   docker-compose restart
+   ```
+
+#### 4. Tracking Design Partners
+
+After deployment, update tracking file:
+```bash
+# Edit design-partners/PARTNERS.md
+nano design-partners/PARTNERS.md
+```
+
+Add entry:
+```markdown
+| AcmeCorp | John Doe | john@acme.com | 2026-02-07 | Active | Email triage |
+```
+
+### Deployment Script Customization
+
+The deployment script (`deploy-design-partner.sh`) can be customized:
+
+#### Change VM Size
+```bash
+# Edit script to use larger VM
+VM_SIZE_DO="s-4vcpu-8gb"   # Digital Ocean
+VM_SIZE_AWS="t3.large"     # AWS
+```
+
+#### Change Region
+```bash
+# Deploy to different region
+REGION_DO="sfo3"           # San Francisco
+REGION_AWS="us-west-2"     # Oregon
+```
+
+#### Customize Workspace Template
+```bash
+# The script creates basic workspace files
+# To use custom templates, modify the WORKSPACE_SCRIPT section
+# Or clone from a template repository instead
+```
+
+### Troubleshooting Deployments
+
+#### Deployment Script Fails
+```bash
+# Check cloud provider CLI authentication
+doctl auth list                    # Digital Ocean
+aws sts get-caller-identity        # AWS
+
+# Check SSH key
+ls ~/.ssh/openclaw-deploy-key*
+
+# View deployment logs
+cat design-partners/<customer>/vm-info.txt
+```
+
+#### Container Won't Start
+```bash
+# SSH to customer VM
+ssh -i ~/.ssh/openclaw-deploy-key openclaw@<VM_IP>
+
+# Check Docker logs
+docker logs openclaw
+
+# Common issues:
+# 1. Missing credentials - check .env file
+# 2. Volume mount issues - check permissions
+# 3. Image pull failed - check internet connectivity
+```
+
+#### Customer Can't Access
+```bash
+# Verify DNS propagation
+dig acmecorp.openclaw.io
+
+# Check firewall rules
+# (Managed by cloud provider - usually auto-configured)
+
+# Test direct IP access first
+ssh openclaw@<VM_IP>
+```
+
+### Design Partner Best Practices
+
+1. **Start Simple**: Deploy basic email agent first, add complexity later
+2. **Weekly Check-ins**: Schedule calls during first month to refine
+3. **Document Learnings**: Update workspace-template/ based on feedback
+4. **Monitor Usage**: Track what agents customers actually use
+5. **Iterate Fast**: Quick fixes preferred over perfect initial setup
