@@ -54,6 +54,8 @@ This installs:
 - Node.js 22 (download-then-execute)
 - OpenClaw via npm
 - Creates directory structure with `chmod 700` on credentials
+- VM security hardening (UFW, SSH, fail2ban, auditd, sysctl)
+- Hardened systemd user service
 
 ### Step 3: Authenticate Tailscale
 
@@ -61,7 +63,7 @@ This installs:
 sudo tailscale up
 ```
 
-Follow the URL to authenticate. Note the Tailscale IP (e.g., 100.77.223.76).
+Follow the URL to authenticate. Note the Tailscale IP (e.g., 100.73.250.103).
 
 ### Step 4: Clone Workspace
 
@@ -112,8 +114,7 @@ During onboarding:
 ### Step 7: Install Gateway Service
 
 ```bash
-systemctl --user enable --now openclaw-gateway.service
-sudo loginctl enable-linger gary
+bash ~/.openclaw/workspace/scripts/setup-openclaw-service.sh
 ```
 
 Verify it's running:
@@ -196,15 +197,15 @@ ANTHROPIC_API_KEY=<your-anthropic-api-key>
 
 **~/.bashrc additions:**
 ```bash
-alias run-openclaw-vm='ssh gary@100.77.223.76'
+alias run-openclaw-vm='ssh gary@100.73.250.103'
 ```
 
 ### On Laptop
 
 **~/.bashrc additions:**
 ```bash
-alias openclaw-vm='ssh gary@100.77.223.76'
-alias openclaw-tunnel='ssh -N -L 18789:127.0.0.1:18789 gary@100.77.223.76'
+alias openclaw-vm='ssh gary@100.73.250.103'
+alias openclaw-tunnel='ssh -N -L 18789:127.0.0.1:18789 gary@100.73.250.103'
 ```
 
 ---
@@ -296,18 +297,18 @@ systemctl --user restart openclaw-gateway
 
 ## Current Configuration Summary
 
-**As of 2026-02-07:**
+**As of 2026-02-08:**
 
 | Component | Value |
 |-----------|-------|
-| **VM Name** | openclaw-vm |
-| **OS** | Ubuntu 25.10 |
-| **Tailscale IP** | 100.77.223.76 |
+| **VM Name** | openclaw-vm (openclaw-vm-1 in Tailscale) |
+| **OS** | Ubuntu 22.04 LTS |
+| **Tailscale IP** | 100.73.250.103 |
 | **Gateway Port** | 18789 (localhost only) |
-| **OpenClaw Version** | 2026.2.6-3 |
 | **Node Version** | 22.x |
 | **Workspace Path** | /home/gary/.openclaw/workspace |
 | **Access Method** | SSH tunnel + localhost:18789 |
+| **Security** | UFW, fail2ban, auditd, SSH hardened, sysctl hardened |
 
 ---
 
@@ -322,6 +323,6 @@ If you encounter issues during restoration:
 
 ---
 
-**Last Updated:** 2026-02-07
+**Last Updated:** 2026-02-08
 **Git Tag:** phase-0-complete
-**Status:** Phase 0 operational ✅
+**Status:** Phase 0 operational ✅ (hardened)
