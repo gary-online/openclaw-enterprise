@@ -182,8 +182,12 @@ ssh gary@192.168.122.XXX
 ### 2.2 Install Tailscale
 
 ```bash
-# Install Tailscale
-curl -fsSL https://tailscale.com/install.sh | sh
+# Install Tailscale (download first, then execute)
+TAILSCALE_SCRIPT=$(mktemp /tmp/tailscale-install-XXXXXX.sh)
+curl -fsSL https://tailscale.com/install.sh -o "$TAILSCALE_SCRIPT"
+chmod 600 "$TAILSCALE_SCRIPT"
+sh "$TAILSCALE_SCRIPT"
+rm -f "$TAILSCALE_SCRIPT"
 
 # Start Tailscale
 sudo tailscale up
@@ -233,8 +237,12 @@ Still SSH'd into the VM:
 sudo apt update
 sudo apt upgrade -y
 
-# Install Node.js 22 from NodeSource
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+# Install Node.js 22 from NodeSource (download first, then execute)
+NODESOURCE_SCRIPT=$(mktemp /tmp/nodesource-setup-XXXXXX.sh)
+curl -fsSL https://deb.nodesource.com/setup_22.x -o "$NODESOURCE_SCRIPT"
+chmod 600 "$NODESOURCE_SCRIPT"
+sudo -E bash "$NODESOURCE_SCRIPT"
+rm -f "$NODESOURCE_SCRIPT"
 sudo apt-get install -y nodejs
 
 # Verify installation
@@ -269,6 +277,9 @@ mkdir -p ~/.openclaw
 mkdir -p ~/.openclaw/workspace
 mkdir -p ~/.openclaw/credentials
 mkdir -p ~/.openclaw/logs
+
+# Secure credentials directory
+chmod 700 ~/.openclaw/credentials
 
 # Verify structure
 tree ~/.openclaw
@@ -352,22 +363,22 @@ nano .env
 Add the following (replace with real keys):
 ```bash
 # Required: Claude API key
-ANTHROPIC_API_KEY=sk-ant-xxxxx
+ANTHROPIC_API_KEY=<your-anthropic-api-key>
 
 # Optional: Brave Search API (for web search)
-BRAVE_API_KEY=xxxxx
+BRAVE_API_KEY=<your-brave-api-key>
 
 # Optional: Email integration (for email agents)
 EMAIL_IMAP_SERVER=imap.gmail.com
 EMAIL_IMAP_PORT=993
 EMAIL_SMTP_SERVER=smtp.gmail.com
 EMAIL_SMTP_PORT=587
-EMAIL_ADDRESS=your-email@example.com
-EMAIL_PASSWORD=your-app-password
+EMAIL_ADDRESS=<your-email@example.com>
+EMAIL_PASSWORD=<your-app-password>
 
 # Optional: Slack integration
-SLACK_BOT_TOKEN=xoxb-xxxxx
-SLACK_SIGNING_SECRET=xxxxx
+SLACK_BOT_TOKEN=<your-slack-bot-token>
+SLACK_SIGNING_SECRET=<your-slack-signing-secret>
 ```
 
 Save and exit (Ctrl+O, Enter, Ctrl+X in nano).

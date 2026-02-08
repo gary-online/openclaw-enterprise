@@ -44,16 +44,16 @@ SSH into the new VM and run:
 
 ```bash
 # Copy this script from the host first:
-scp gary@100.126.130.17:~/Projects/openclaw-enterprise/scripts/cleanup-and-install.sh ~/
-chmod +x cleanup-and-install.sh
-./cleanup-and-install.sh
+scp gary@100.126.130.17:~/Projects/openclaw-enterprise/scripts/rebuild-phase0.sh ~/
+chmod +x rebuild-phase0.sh
+./rebuild-phase0.sh
 ```
 
 This installs:
-- Tailscale
-- Node.js 22
+- Tailscale (download-then-execute, not curl|sh)
+- Node.js 22 (download-then-execute)
 - OpenClaw via npm
-- Creates directory structure
+- Creates directory structure with `chmod 700` on credentials
 
 ### Step 3: Authenticate Tailscale
 
@@ -186,7 +186,7 @@ From laptop:
 
 **~/.openclaw/credentials/.env**
 ```bash
-ANTHROPIC_API_KEY=sk-ant-xxxxx
+ANTHROPIC_API_KEY=<your-anthropic-api-key>
 ```
 
 **~/.openclaw/workspace/** (git clone)
