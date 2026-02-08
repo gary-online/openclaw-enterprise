@@ -43,18 +43,14 @@ Restart=on-failure
 RestartSec=5
 Environment=HOME=%h
 
-# Security hardening
-ProtectSystem=strict
-ProtectHome=read-only
-ReadWritePaths=%h/.openclaw/logs
-PrivateTmp=yes
+# Security hardening (user service compatible)
+# Note: ProtectSystem, ProtectHome, ProtectKernel*, PrivateTmp require
+# root capabilities and only work in system services, not user services.
 NoNewPrivileges=yes
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectControlGroups=yes
-RestrictNamespaces=yes
 RestrictSUIDSGID=yes
 SystemCallFilter=@system-service
+MemoryDenyWriteExecute=yes
+LockPersonality=yes
 
 [Install]
 WantedBy=default.target
@@ -93,14 +89,9 @@ echo "  systemctl --user stop openclaw-gateway      # Stop"
 echo "  journalctl --user -u openclaw-gateway -f    # View logs"
 echo ""
 echo "Security directives applied:"
-echo "  ProtectSystem=strict"
-echo "  ProtectHome=read-only (write: ~/.openclaw/logs)"
-echo "  PrivateTmp=yes"
 echo "  NoNewPrivileges=yes"
-echo "  ProtectKernelTunables=yes"
-echo "  ProtectKernelModules=yes"
-echo "  ProtectControlGroups=yes"
-echo "  RestrictNamespaces=yes"
 echo "  RestrictSUIDSGID=yes"
 echo "  SystemCallFilter=@system-service"
+echo "  MemoryDenyWriteExecute=yes"
+echo "  LockPersonality=yes"
 echo ""
