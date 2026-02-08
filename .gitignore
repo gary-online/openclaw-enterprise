@@ -41,3 +41,10 @@ tmp/
 # Google service account credentials
 *-credentials.json
 service-account*.json
+
+# Audit and security logs
+audit.log*
+fail2ban.log*
+
+# systemd service overrides (may contain local paths)
+*.service.d/

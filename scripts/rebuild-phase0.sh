@@ -10,19 +10,21 @@ echo "  - Tailscale (VPN access)"
 echo "  - Node.js 22 (runtime)"
 echo "  - OpenClaw (npm package)"
 echo "  - Directory structure"
-echo ""
-echo "No Docker required (Phase 0 runs bare-metal)."
+echo "  - VM security hardening"
+echo "  - Hardened systemd service"
 echo ""
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 # Step 1: System update
-echo "[Step 1/5] Updating system packages..."
+echo "[Step 1/7] Updating system packages..."
 sudo apt-get update
 sudo apt-get upgrade -y
 echo "System updated"
 echo ""
 
 # Step 2: Install Tailscale (download-then-execute)
-echo "[Step 2/5] Installing Tailscale..."
+echo "[Step 2/7] Installing Tailscale..."
 TAILSCALE_SCRIPT=$(mktemp /tmp/tailscale-install-XXXXXX.sh)
 curl -fsSL https://tailscale.com/install.sh -o "$TAILSCALE_SCRIPT"
 chmod 600 "$TAILSCALE_SCRIPT"
@@ -32,7 +34,7 @@ echo "Tailscale installed"
 echo ""
 
 # Step 3: Install Node.js 22 (download-then-execute)
-echo "[Step 3/5] Installing Node.js 22..."
+echo "[Step 3/7] Installing Node.js 22..."
 NODESOURCE_SCRIPT=$(mktemp /tmp/nodesource-setup-XXXXXX.sh)
 curl -fsSL https://deb.nodesource.com/setup_22.x -o "$NODESOURCE_SCRIPT"
 chmod 600 "$NODESOURCE_SCRIPT"
@@ -44,18 +46,39 @@ echo "npm version: $(npm --version)"
 echo ""
 
 # Step 4: Install OpenClaw
-echo "[Step 4/5] Installing OpenClaw..."
+echo "[Step 4/7] Installing OpenClaw..."
 sudo npm install -g openclaw@latest
 echo "OpenClaw installed: $(openclaw --version)"
 echo ""
 
 # Step 5: Create directory structure
-echo "[Step 5/5] Creating directory structure..."
+echo "[Step 5/7] Creating directory structure..."
 mkdir -p ~/.openclaw/workspace
 mkdir -p ~/.openclaw/credentials
 mkdir -p ~/.openclaw/logs
 chmod 700 ~/.openclaw/credentials
 echo "Directories created (credentials dir: chmod 700)"
+echo ""
+
+# Step 6: Harden VM
+echo "[Step 6/7] Running VM security hardening..."
+if [ -f "$SCRIPT_DIR/harden-vm.sh" ]; then
+    sudo bash "$SCRIPT_DIR/harden-vm.sh"
+else
+    echo "WARNING: harden-vm.sh not found at $SCRIPT_DIR/harden-vm.sh"
+    echo "  Run it manually after setup: sudo bash scripts/harden-vm.sh"
+fi
+echo ""
+
+# Step 7: Setup hardened systemd service
+echo "[Step 7/7] Setting up hardened systemd service..."
+if [ -f "$SCRIPT_DIR/setup-openclaw-service.sh" ]; then
+    echo "Service script found. Run it after onboarding:"
+    echo "  bash $SCRIPT_DIR/setup-openclaw-service.sh"
+else
+    echo "WARNING: setup-openclaw-service.sh not found at $SCRIPT_DIR/"
+    echo "  Run it manually after onboarding."
+fi
 echo ""
 
 echo "=========================================="
@@ -72,4 +95,5 @@ echo "  6. Create credentials:  nano ~/.openclaw/credentials/.env"
 echo "     Add: ANTHROPIC_API_KEY=<your-anthropic-api-key>"
 echo "  7. Secure credentials:  chmod 600 ~/.openclaw/credentials/.env"
 echo "  8. Onboard OpenClaw:  openclaw onboard --install-daemon"
+echo "  9. Setup service:  bash scripts/setup-openclaw-service.sh"
 echo ""

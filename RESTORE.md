@@ -155,7 +155,7 @@ From laptop:
 
 3. If prompted for auth, get token from VM:
    ```bash
-   cat ~/.openclaw/openclaw.json | grep "token"
+   grep '"token"' ~/.openclaw/openclaw.json
    ```
 
 ---
@@ -216,7 +216,7 @@ After restoration, verify:
 - [ ] Can SSH to VM via Tailscale: `ssh gary@<TAILSCALE-IP>`
 - [ ] Gateway service running: `systemctl --user status openclaw-gateway`
 - [ ] Workspace cloned: `ls ~/.openclaw/workspace/README.md`
-- [ ] Credentials set: `cat ~/.openclaw/credentials/.env`
+- [ ] Credentials set: `grep ANTHROPIC_API_KEY ~/.openclaw/credentials/.env`
 - [ ] SSH tunnel works: `openclaw-tunnel` (from laptop)
 - [ ] Web UI accessible: `http://localhost:18789/`
 - [ ] OpenClaw responds: Send test message
@@ -254,11 +254,13 @@ ssh gary@<TAILSCALE-IP> "sudo lsof -i :18789"
 
 ```bash
 # Get auth token from VM
-cat ~/.openclaw/openclaw.json | grep token
+grep '"token"' ~/.openclaw/openclaw.json
 
-# Or temporarily disable auth
-nano ~/.openclaw/openclaw.json
-# Change auth.mode to "off"
+# Verify auth mode is set to token
+grep '"mode"' ~/.openclaw/openclaw.json
+
+# If token is missing, re-run onboarding to regenerate:
+openclaw onboard --install-daemon
 systemctl --user restart openclaw-gateway
 ```
 

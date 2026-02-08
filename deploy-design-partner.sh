@@ -5,12 +5,11 @@
 #
 # This script:
 # 1. Provisions a cloud VM (Digital Ocean or AWS)
-# 2. Installs Docker and dependencies
-# 3. Deploys OpenClaw container
-# 4. Clones and customizes workspace template
-# 5. Sets up networking and SSL
+# 2. Installs Node.js and OpenClaw (bare-metal)
+# 3. Deploys OpenClaw as a systemd service
+# 4. Sets up workspace from template
+# 5. Configures networking and firewall
 # 6. Generates access instructions
-# 7. Emails customer with setup details
 
 set -euo pipefail
 
@@ -69,9 +68,7 @@ if ! [[ "$CUSTOMER_EMAIL" =~ ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]
 fi
 
 # Configuration
-# Pin to a specific version tag - update this when upgrading
-OPENCLAW_VERSION="${OPENCLAW_VERSION:-1.0.0}"
-OPENCLAW_IMAGE="ghcr.io/openclaw/openclaw:${OPENCLAW_VERSION}"
+OPENCLAW_VERSION="${OPENCLAW_VERSION:-latest}"
 VM_SIZE_DO="s-2vcpu-4gb"  # Digital Ocean size
 VM_SIZE_AWS="t3.medium"    # AWS size
 REGION_DO="nyc3"           # Digital Ocean region
@@ -162,12 +159,6 @@ elif [ "$CLOUD_PROVIDER" = "aws" ]; then
     log_warning "Please use 'digitalocean' provider for now"
     exit 1
 
-    # TODO: Implement AWS EC2 deployment
-    # - Create security group
-    # - Launch EC2 instance
-    # - Get public IP
-    # - Configure IAM role if needed
-
 else
     log_error "Unknown cloud provider: $CLOUD_PROVIDER"
     log_error "Supported providers: digitalocean, aws"
@@ -207,8 +198,8 @@ if [ $RETRY_COUNT -eq $MAX_RETRIES ]; then
     exit 1
 fi
 
-# Step 3: Install Docker and dependencies
-log_info "Step 3: Installing Docker and dependencies..."
+# Step 3: Install Node.js, OpenClaw, and harden VM
+log_info "Step 3: Installing Node.js, OpenClaw, and hardening VM..."
 
 ssh -i "$SSH_KEY_PATH" root@"$VM_IP" <<'REMOTE_INSTALL'
 set -euo pipefail
@@ -217,17 +208,29 @@ set -euo pipefail
 apt-get update
 apt-get upgrade -y
 
-# Install Docker (download first, then execute)
-curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
-chmod 600 /tmp/get-docker.sh
-sh /tmp/get-docker.sh
-rm -f /tmp/get-docker.sh
+# Install dependencies
+apt-get install -y git curl wget htop ufw fail2ban unattended-upgrades
 
-# Install Docker Compose
-apt-get install -y docker-compose
+# Install Node.js 22 (download first, then execute)
+NODESOURCE_SCRIPT=$(mktemp /tmp/nodesource-setup-XXXXXX.sh)
+curl -fsSL https://deb.nodesource.com/setup_22.x -o "$NODESOURCE_SCRIPT"
+chmod 600 "$NODESOURCE_SCRIPT"
+bash "$NODESOURCE_SCRIPT"
+rm -f "$NODESOURCE_SCRIPT"
+apt-get install -y nodejs
 
-# Install other dependencies
-apt-get install -y git curl wget htop ufw
+# Install OpenClaw
+npm install -g openclaw@latest
+
+# Create openclaw user
+useradd -m -s /bin/bash openclaw
+
+# Create directory structure with restricted permissions
+mkdir -p /home/openclaw/.openclaw/workspace
+mkdir -p /home/openclaw/.openclaw/credentials
+mkdir -p /home/openclaw/.openclaw/logs
+chmod 700 /home/openclaw/.openclaw/credentials
+chown -R openclaw:openclaw /home/openclaw/.openclaw
 
 # Configure firewall
 ufw default deny incoming
@@ -237,78 +240,76 @@ ufw allow 80/tcp
 ufw allow 443/tcp
 ufw --force enable
 
-# Create openclaw user with UID 1001 (matches container user)
-useradd -m -s /bin/bash -u 1001 openclaw
-usermod -aG docker openclaw
-
-# Create directory structure with restricted permissions
-mkdir -p /home/openclaw/.openclaw/workspace
-mkdir -p /home/openclaw/.openclaw/credentials
-mkdir -p /home/openclaw/.openclaw/logs
-chmod 700 /home/openclaw/.openclaw/credentials
-chown -R openclaw:openclaw /home/openclaw/.openclaw
-
-# Disable SSH root login and password auth
+# Harden SSH
 sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config
 sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+sed -i 's/^#\?PermitEmptyPasswords.*/PermitEmptyPasswords no/' /etc/ssh/sshd_config
+sed -i 's/^#\?MaxAuthTries.*/MaxAuthTries 3/' /etc/ssh/sshd_config
+sed -i 's/^#\?X11Forwarding.*/X11Forwarding no/' /etc/ssh/sshd_config
 systemctl reload sshd
 
-echo "Installation complete"
+# Configure fail2ban for SSH
+cat > /etc/fail2ban/jail.local <<'F2B'
+[sshd]
+enabled = true
+port = ssh
+filter = sshd
+logpath = /var/log/auth.log
+maxretry = 3
+bantime = 3600
+findtime = 600
+F2B
+systemctl enable fail2ban
+systemctl restart fail2ban
+
+echo "Installation and hardening complete"
 REMOTE_INSTALL
 
-log_success "Docker and dependencies installed"
+log_success "Node.js, OpenClaw installed and VM hardened"
 
-# Step 4: Deploy OpenClaw container
-log_info "Step 4: Deploying OpenClaw container..."
+# Step 4: Deploy OpenClaw as systemd service
+log_info "Step 4: Deploying OpenClaw as systemd service..."
 
-# Create docker-compose.yml using secure temp file
-COMPOSE_TMPFILE=$(mktemp /tmp/openclaw-compose-XXXXXX.yml)
-chmod 600 "$COMPOSE_TMPFILE"
-cat > "$COMPOSE_TMPFILE" <<EOF
-version: '3.8'
-
-services:
-  openclaw:
-    image: ${OPENCLAW_IMAGE}
-    container_name: openclaw
-    restart: unless-stopped
-    user: "1001:1001"
-    read_only: true
-    tmpfs:
-      - /tmp:size=100M
-    volumes:
-      - /home/openclaw/.openclaw/workspace:/workspace
-      - /home/openclaw/.openclaw/credentials:/credentials:ro
-      - /home/openclaw/.openclaw/logs:/logs
-    environment:
-      - OPENCLAW_WORKSPACE=/workspace
-      - OPENCLAW_CREDENTIALS=/credentials
-    ports:
-      - "127.0.0.1:18789:18789"
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-    security_opt:
-      - no-new-privileges:true
-EOF
-
-# Copy docker-compose.yml to VM
-scp -i "$SSH_KEY_PATH" "$COMPOSE_TMPFILE" root@"$VM_IP":/home/openclaw/docker-compose.yml
-rm -f "$COMPOSE_TMPFILE"
-
-# Start OpenClaw container
 ssh -i "$SSH_KEY_PATH" root@"$VM_IP" <<'REMOTE_DEPLOY'
-set -e
-cd /home/openclaw
-docker-compose pull
-docker-compose up -d
-docker ps
-echo "OpenClaw container started"
+set -euo pipefail
+
+# Create systemd service for openclaw
+cat > /etc/systemd/system/openclaw-gateway.service <<'UNIT'
+[Unit]
+Description=OpenClaw Gateway Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openclaw
+Group=openclaw
+WorkingDirectory=/home/openclaw/.openclaw
+ExecStart=/usr/bin/openclaw gateway --port 18789
+Restart=on-failure
+RestartSec=5
+
+# Security hardening
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/openclaw/.openclaw/logs
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable openclaw-gateway
+
+echo "OpenClaw systemd service configured"
 REMOTE_DEPLOY
 
-log_success "OpenClaw container deployed"
+log_success "OpenClaw systemd service deployed"
 
 # Step 5: Clone and customize workspace template
 log_info "Step 5: Setting up workspace from template..."
@@ -318,13 +319,9 @@ WORKSPACE_TMPFILE=$(mktemp /tmp/openclaw-workspace-XXXXXX.sh)
 chmod 600 "$WORKSPACE_TMPFILE"
 cat > "$WORKSPACE_TMPFILE" <<'WORKSPACE_SCRIPT'
 #!/bin/bash
-set -e
+set -euo pipefail
 
 cd /home/openclaw/.openclaw/workspace
-
-# Clone template (in real scenario, this would be from GitHub)
-# For now, create basic structure
-mkdir -p .git
 
 # Create basic workspace files (these would come from workspace-template/)
 cat > AGENTS.md <<'AGENTS'
@@ -406,12 +403,12 @@ cat > TOOLS.md <<'TOOLS'
 ### Email
 - **Type:** IMAP/SMTP
 - **Status:** To be configured
-- **Credentials:** In /credentials/.env
+- **Credentials:** In ~/.openclaw/credentials/.env
 
 ### Claude API
 - **Type:** Language Model
 - **Status:** To be configured
-- **Credentials:** In /credentials/.env
+- **Credentials:** In ~/.openclaw/credentials/.env
 
 *More tools to be added during onboarding*
 TOOLS
@@ -447,7 +444,7 @@ This is your customized OpenClaw workspace.
 - `USER.md` - Information about your team
 
 ## How to Customize
-Edit these files to change how OpenClaw behaves. Changes take effect after container restart.
+Edit these files to change how OpenClaw behaves. Changes take effect after service restart.
 
 ## Support
 Contact: gary@openclaw.io
@@ -490,7 +487,6 @@ SLACK_SIGNING_SECRET=<your-slack-signing-secret>
 
 # Optional: Other integrations
 BRAVE_API_KEY=<your-brave-api-key>
-GOOGLE_SHEETS_CREDENTIALS=/credentials/google-credentials.json
 ENVTEMPLATE
 
 chown openclaw:openclaw /home/openclaw/.openclaw/credentials/.env.template
@@ -501,12 +497,6 @@ log_success "Credentials template created"
 
 # Step 7: Configure networking and SSL (basic setup)
 log_info "Step 7: Setting up networking..."
-
-# In production, you'd configure:
-# - DNS A record for $SUBDOMAIN pointing to $VM_IP
-# - Nginx reverse proxy
-# - Let's Encrypt SSL certificate
-# - Firewall rules
 
 log_warning "DNS and SSL setup is manual for now"
 log_warning "You'll need to:"
@@ -540,18 +530,17 @@ NEXT STEPS
 
 2. Set up credentials:
    - SSH to the VM
-   - Copy template: cp /home/openclaw/.openclaw/credentials/.env.template /home/openclaw/.openclaw/credentials/.env
-   - Edit: nano /home/openclaw/.openclaw/credentials/.env
+   - Copy template: cp ~/.openclaw/credentials/.env.template ~/.openclaw/credentials/.env
+   - Edit: nano ~/.openclaw/credentials/.env
    - Add your Claude API key (required)
    - Add other credentials as needed
 
-3. Restart OpenClaw:
-   - cd /home/openclaw
-   - docker-compose restart
+3. Start OpenClaw:
+   - sudo systemctl start openclaw-gateway
 
 4. Test access:
    - SSH to VM
-   - Run: docker exec -it openclaw openclaw
+   - Run: openclaw
    - Send a test message
 
 SUPPORT
@@ -561,18 +550,18 @@ Documentation: https://github.com/openclaw/openclaw-enterprise
 
 WORKSPACE CUSTOMIZATION
 -----------------------
-Your workspace files are in: /home/openclaw/.openclaw/workspace/
+Your workspace files are in: ~/.openclaw/workspace/
 Edit these files to customize behavior:
 - AGENTS.md - Define your agents
 - SOUL.md - Set communication style
 - TOOLS.md - Configure integrations
 
-After editing, restart: docker-compose restart
+After editing, restart: sudo systemctl restart openclaw-gateway
 
 MONITORING
 ----------
-View logs: docker logs openclaw
-Check status: docker ps
+View logs: journalctl -u openclaw-gateway -f
+Check status: systemctl status openclaw-gateway
 Disk usage: df -h
 
 BILLING

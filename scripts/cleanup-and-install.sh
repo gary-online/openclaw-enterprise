@@ -2,22 +2,6 @@
 set -euo pipefail
 
 echo "=========================================="
-echo "Cleaning up unnecessary Docker setup..."
-echo "=========================================="
-
-# Stop and remove Docker container
-docker-compose down 2>/dev/null || true
-docker stop openclaw 2>/dev/null || true
-docker rm openclaw 2>/dev/null || true
-docker rmi ghcr.io/openclaw/openclaw:latest 2>/dev/null || true
-
-# Remove docker-compose.yml (not needed)
-rm -f ~/docker-compose.yml
-
-echo "Docker cleanup complete"
-echo ""
-
-echo "=========================================="
 echo "Installing Node.js 22 and OpenClaw..."
 echo "=========================================="
 

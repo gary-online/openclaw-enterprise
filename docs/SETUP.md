@@ -397,10 +397,7 @@ ls -la ~/.openclaw/credentials/.env
 ### 6.3 Verify Credentials
 
 ```bash
-# Check file contents (be careful not to share!)
-cat ~/.openclaw/credentials/.env
-
-# Ensure ANTHROPIC_API_KEY is set
+# Verify API key is set (don't print the full file)
 grep ANTHROPIC_API_KEY ~/.openclaw/credentials/.env
 ```
 
@@ -544,7 +541,7 @@ Run through this checklist to ensure everything works:
 | **3. SSH from Laptop** | `ssh gary@100.70.XXX.XXX` | Connects without password | ☐ |
 | **4. OpenClaw Running** | `openclaw gateway status` (on VM) | OpenClaw service running | ☐ |
 | **5. Workspace Cloned** | `ls ~/.openclaw/workspace` (on VM) | Shows git repo files | ☐ |
-| **6. Credentials Set** | `cat ~/.openclaw/credentials/.env` | Shows API keys | ☐ |
+| **6. Credentials Set** | `grep ANTHROPIC_API_KEY ~/.openclaw/credentials/.env` | Shows API key is present | ☐ |
 | **7. Logs Directory** | `ls ~/.openclaw/logs` (on VM) | Directory exists | ☐ |
 | **8. Service Logs** | `journalctl -u openclaw` | No error messages | ☐ |
 | **9. TUI Access** | `openclaw` | [BRAND_NAME] interface loads | ☐ |

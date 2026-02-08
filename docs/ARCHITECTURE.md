@@ -196,6 +196,7 @@ Phase 1 validates the business model with real customers:
 | **OS** | Ubuntu 22.04 LTS |
 | **Node.js** | v22 LTS |
 | **[BRAND_NAME] Package** | openclaw (npm) |
+| **Service Manager** | systemd (hardened unit) |
 | **Networking** | Public IP, optional subdomain (customer.openclaw.io) |
 | **SSL** | Let's Encrypt (manual setup initially) |
 | **Deployment** | Automated via deploy-design-partner.sh |
@@ -209,10 +210,11 @@ Phase 1 validates the business model with real customers:
 # Script automates:
 # 1. Cloud VM provisioning
 # 2. Node.js + OpenClaw installation
-# 3. [BRAND_NAME] service deployment
-# 4. Workspace template initialization
-# 5. Credentials template creation
-# 6. Access instructions generation
+# 3. VM hardening (firewall, SSH, fail2ban)
+# 4. Hardened systemd service deployment
+# 5. Workspace template initialization
+# 6. Credentials template creation
+# 7. Access instructions generation
 ```
 
 ### Why This Makes Sense for Phase 1
@@ -420,9 +422,17 @@ Security Layers:
 ├────────────────────────────────────┤
 │ 2. VM Isolation (KVM)             │ Protect host system
 ├────────────────────────────────────┤
-│ 3. Process Isolation               │ Limit filesystem access
+│ 3. UFW Firewall                   │ SSH from Tailscale only
 ├────────────────────────────────────┤
-│ 4. Git Secrets (.gitignore)       │ No credentials in repo
+│ 4. SSH Hardening                  │ Key-only, MaxAuthTries 3
+├────────────────────────────────────┤
+│ 5. fail2ban                       │ Brute-force protection
+├────────────────────────────────────┤
+│ 6. systemd Sandboxing             │ ProtectSystem, NoNewPrivileges
+├────────────────────────────────────┤
+│ 7. Audit Logging (auditd)        │ Monitor credential access
+├────────────────────────────────────┤
+│ 8. Git Secrets (.gitignore)       │ No credentials in repo
 └────────────────────────────────────┘
 ```
 
@@ -431,15 +441,19 @@ Security Layers:
 ```
 Security Layers:
 ┌────────────────────────────────────┐
-│ 1. Cloud Firewall                 │ Only ports 22, 443, 80
+│ 1. Cloud Firewall (UFW)           │ Only ports 22, 443, 80
 ├────────────────────────────────────┤
-│ 2. SSH Key Auth                   │ No password login
+│ 2. SSH Hardening                  │ Key-only, no root, MaxAuthTries 3
 ├────────────────────────────────────┤
-│ 3. VM Isolation                    │ Per-customer VM
+│ 3. fail2ban                       │ Brute-force protection
 ├────────────────────────────────────┤
-│ 4. Customer-owned Credentials     │ Never see their API keys
+│ 4. VM Isolation                    │ Per-customer VM
 ├────────────────────────────────────┤
-│ 5. Dedicated VM                   │ No resource sharing
+│ 5. systemd Sandboxing             │ Hardened service unit
+├────────────────────────────────────┤
+│ 6. Customer-owned Credentials     │ Never see their API keys
+├────────────────────────────────────┤
+│ 7. Dedicated VM                   │ No resource sharing
 └────────────────────────────────────┘
 ```
 
@@ -637,8 +651,8 @@ If customer truly needs more, they're not a design partner—they're a Phase 2 c
 ```bash
 # Per customer VM:
 ssh openclaw@<customer-ip>
-npm i -g openclaw@latest
-openclaw gateway restart
+sudo npm i -g openclaw@latest
+sudo systemctl restart openclaw-gateway
 ```
 
 Annoying for 10 customers, but acceptable for 3-5 during pilot.
