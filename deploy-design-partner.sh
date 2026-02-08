@@ -13,6 +13,11 @@
 
 set -euo pipefail
 
+# Cleanup trap for temp files
+TMPFILES=()
+cleanup() { for f in "${TMPFILES[@]}"; do rm -f "$f"; done; }
+trap cleanup EXIT INT TERM
+
 # Color output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -176,6 +181,7 @@ Subdomain: $SUBDOMAIN
 Deployed: $(date)
 EOF
 
+chmod 600 "${DEPLOY_DIR}/vm-info.txt"
 log_success "VM provisioned: $VM_IP"
 
 # Step 2: Wait for SSH to be available
@@ -291,8 +297,9 @@ RestartSec=5
 
 # Security hardening
 ProtectSystem=strict
-ProtectHome=read-only
-ReadWritePaths=/home/openclaw/.openclaw/logs
+ProtectHome=true
+BindPaths=/home/openclaw/.openclaw/logs
+BindReadOnlyPaths=/home/openclaw/.openclaw/workspace /home/openclaw/.openclaw/credentials
 PrivateTmp=yes
 NoNewPrivileges=yes
 ProtectKernelTunables=yes
@@ -316,6 +323,7 @@ log_info "Step 5: Setting up workspace from template..."
 
 # Create customization script using secure temp file
 WORKSPACE_TMPFILE=$(mktemp /tmp/openclaw-workspace-XXXXXX.sh)
+TMPFILES+=("$WORKSPACE_TMPFILE")
 chmod 600 "$WORKSPACE_TMPFILE"
 cat > "$WORKSPACE_TMPFILE" <<'WORKSPACE_SCRIPT'
 #!/bin/bash
@@ -495,6 +503,16 @@ REMOTE_CREDS
 
 log_success "Credentials template created"
 
+# Step 6b: Disable root SSH login (deployment complete, no longer needed)
+log_info "Step 6b: Locking down root SSH access..."
+ssh -i "$SSH_KEY_PATH" root@"$VM_IP" <<'REMOTE_LOCKDOWN'
+set -euo pipefail
+sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+systemctl reload sshd
+echo "Root SSH login disabled"
+REMOTE_LOCKDOWN
+log_success "Root SSH login disabled"
+
 # Step 7: Configure networking and SSL (basic setup)
 log_info "Step 7: Setting up networking..."
 
@@ -573,6 +591,7 @@ Standard pricing: \$1000/month after pilot
 ========================================
 EOF
 
+chmod 600 "$ACCESS_INSTRUCTIONS"
 log_success "Access instructions generated: $ACCESS_INSTRUCTIONS"
 
 # Step 9: Display summary

@@ -1,12 +1,18 @@
 #!/bin/bash
 set -euo pipefail
 
+# Cleanup trap for temp files
+TMPFILES=()
+cleanup() { for f in "${TMPFILES[@]}"; do rm -f "$f"; done; }
+trap cleanup EXIT INT TERM
+
 echo "=========================================="
 echo "Installing Node.js 22 and OpenClaw..."
 echo "=========================================="
 
 # Install Node.js 22 (download first, then execute)
 NODESOURCE_SCRIPT=$(mktemp /tmp/nodesource-setup-XXXXXX.sh)
+TMPFILES+=("$NODESOURCE_SCRIPT")
 curl -fsSL https://deb.nodesource.com/setup_22.x -o "$NODESOURCE_SCRIPT"
 chmod 600 "$NODESOURCE_SCRIPT"
 sudo -E bash "$NODESOURCE_SCRIPT"

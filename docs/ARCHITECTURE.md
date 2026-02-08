@@ -39,7 +39,7 @@ Phase 0 provides a personal development environment for:
 │                                                                  │
 │   ┌─────────────────┐                  ┌──────────────────────┐ │
 │   │  linux-laptop   │                  │       debian         │ │
-│   │  100.71.11.69   │                  │    100.126.130.17    │ │
+│   │  <TAILSCALE-IP-LAPTOP>   │                  │    <TAILSCALE-IP-DEBIAN>    │ │
 │   │                 │    Tailscale     │                      │ │
 │   │  Development    │◄────────────────►│    Development       │ │
 │   │  (mobile)       │       VPN        │    (primary)         │ │
@@ -61,7 +61,7 @@ Phase 0 provides a personal development environment for:
 │                             ▼                                    │
 │                  ┌──────────────────────┐                       │
 │                  │     openclaw-vm      │                       │
-│                  │    100.70.114.86     │   ◄── DESTROYED       │
+│                  │    <TAILSCALE-IP-VM>     │   ◄── DESTROYED       │
 │                  │    (Tailscale IP)    │   ◄── NEEDS REBUILD   │
 │                  │                      │                       │
 │                  │  KVM Virtual Machine │                       │
@@ -90,7 +90,7 @@ Phase 0 provides a personal development environment for:
 
 | Component | Details |
 |-----------|---------|
-| **debian Host** | Physical desktop (100.126.130.17) |
+| **debian Host** | Physical desktop (<TAILSCALE-IP-DEBIAN>) |
 | **KVM/libvirt** | VM hypervisor on debian |
 | **openclaw-vm** | Ubuntu VM guest, Tailscale networked |
 | **Node.js** | Runtime for OpenClaw npm package |

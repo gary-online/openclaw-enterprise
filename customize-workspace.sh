@@ -7,7 +7,7 @@ set -euo pipefail
 
 # Escape special characters for safe sed replacement
 escape_sed() {
-    printf '%s' "$1" | sed 's/[&/\]/\\&/g'
+    printf '%s' "$1" | sed -e 's/[\/&!#]/\\&/g'
 }
 
 # Color output

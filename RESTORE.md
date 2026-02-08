@@ -22,7 +22,7 @@ git checkout phase-0-complete
 
 ### Prerequisites
 
-- Access to debian host at 100.126.130.17 (or your KVM host)
+- Access to debian host at <TAILSCALE-IP-DEBIAN> (or your KVM host)
 - Tailscale account credentials
 - GitHub access (gary-online/openclaw-enterprise)
 - Anthropic API key
@@ -44,7 +44,7 @@ SSH into the new VM and run:
 
 ```bash
 # Copy this script from the host first:
-scp gary@100.126.130.17:~/Projects/openclaw-enterprise/scripts/rebuild-phase0.sh ~/
+scp gary@<TAILSCALE-IP-DEBIAN>:~/Projects/openclaw-enterprise/scripts/rebuild-phase0.sh ~/
 chmod +x rebuild-phase0.sh
 ./rebuild-phase0.sh
 ```
@@ -63,7 +63,7 @@ This installs:
 sudo tailscale up
 ```
 
-Follow the URL to authenticate. Note the Tailscale IP (e.g., 100.73.250.103).
+Follow the URL to authenticate. Note the Tailscale IP (e.g., <TAILSCALE-IP-VM>).
 
 ### Step 4: Clone Workspace
 
@@ -197,15 +197,15 @@ ANTHROPIC_API_KEY=<your-anthropic-api-key>
 
 **~/.bashrc additions:**
 ```bash
-alias run-openclaw-vm='ssh gary@100.73.250.103'
+alias run-openclaw-vm='ssh gary@<TAILSCALE-IP-VM>'
 ```
 
 ### On Laptop
 
 **~/.bashrc additions:**
 ```bash
-alias openclaw-vm='ssh gary@100.73.250.103'
-alias openclaw-tunnel='ssh -N -L 18789:127.0.0.1:18789 gary@100.73.250.103'
+alias openclaw-vm='ssh gary@<TAILSCALE-IP-VM>'
+alias openclaw-tunnel='ssh -N -L 18789:127.0.0.1:18789 gary@<TAILSCALE-IP-VM>'
 ```
 
 ---
@@ -303,7 +303,7 @@ systemctl --user restart openclaw-gateway
 |-----------|-------|
 | **VM Name** | openclaw-vm (openclaw-vm-1 in Tailscale) |
 | **OS** | Ubuntu 22.04 LTS |
-| **Tailscale IP** | 100.73.250.103 |
+| **Tailscale IP** | <TAILSCALE-IP-VM> |
 | **Gateway Port** | 18789 (localhost only) |
 | **Node Version** | 22.x |
 | **Workspace Path** | /home/gary/.openclaw/workspace |

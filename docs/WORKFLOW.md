@@ -5,7 +5,7 @@
 > **Current Status:** The personal VM was destroyed and needs to be rebuilt from scratch.
 
 ### What Happened
-The original personal development VM (`openclaw-vm` at `100.70.114.86`) has been destroyed. This VM previously hosted:
+The original personal development VM (`openclaw-vm` at `<TAILSCALE-IP-VM>`) has been destroyed. This VM previously hosted:
 - [BRAND_NAME] installed as npm package (`npm i -g openclaw`)
 - Workspace cloned from GitHub
 - Development environment with Tailscale networking
@@ -25,7 +25,7 @@ Design partner deployments (Phase 1) use separate cloud VMs, each isolated per c
 
 | Task | Command |
 |------|---------|
-| SSH to VM | `openclaw` or `ssh gary@100.70.114.86` |
+| SSH to VM | `openclaw` or `ssh gary@<TAILSCALE-IP-VM>` |
 | Check Tailscale | `tailscale status` |
 | Push changes | `git add -A && git commit -m "msg" && git push` |
 | Pull on VM | `cd ~/.openclaw/workspace && git pull` |
@@ -63,7 +63,7 @@ git push
 # SSH to VM (using alias or IP)
 openclaw
 # OR
-ssh gary@100.70.114.86
+ssh gary@<TAILSCALE-IP-VM>
 
 # Pull changes
 cd ~/.openclaw/workspace
@@ -89,7 +89,7 @@ ssh gary@192.168.122.110
 
 #### Tailscale Access (Works Even Away from Home)
 ```bash
-ssh gary@100.70.114.86
+ssh gary@<TAILSCALE-IP-VM>
 ```
 
 ---
@@ -157,7 +157,7 @@ virsh list --all
 ssh-keygen -t ed25519 -N ""
 
 # Copy to VM
-ssh-copy-id gary@100.70.114.86
+ssh-copy-id gary@<TAILSCALE-IP-VM>
 ```
 
 ---
@@ -201,9 +201,9 @@ tailscale status
 
 Expected output:
 ```
-100.126.130.17  debian        gary-online@  linux  -
-100.71.11.69    linux-laptop  gary-online@  linux  -
-100.70.114.86   openclaw-vm   gary-online@  linux  -
+<TAILSCALE-IP-DEBIAN>  debian        <tailscale-account>@  linux  -
+<TAILSCALE-IP-LAPTOP>    linux-laptop  <tailscale-account>@  linux  -
+<TAILSCALE-IP-VM>   openclaw-vm   <tailscale-account>@  linux  -
 ```
 
 ### Reconnect Tailscale
@@ -224,7 +224,7 @@ tailscale ip -4
 1. Check Tailscale is running: `tailscale status`
 2. Check VM is running: `virsh list` (from desktop)
 3. Try local IP: `ssh gary@192.168.122.110`
-4. Check SSH key: `ssh -v gary@100.70.114.86`
+4. Check SSH key: `ssh -v gary@<TAILSCALE-IP-VM>`
 
 ### Git Push Rejected
 ```bash

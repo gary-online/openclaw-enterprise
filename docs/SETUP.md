@@ -1,6 +1,6 @@
 # VM Rebuild Guide
 
-> **Purpose:** Complete instructions to rebuild the personal development VM from scratch on the debian host (100.126.130.17).
+> **Purpose:** Complete instructions to rebuild the personal development VM from scratch on the debian host (<TAILSCALE-IP-DEBIAN>).
 
 This guide provides end-to-end instructions for recreating the [BRAND_NAME] development environment using KVM, Tailscale, Node.js, and OpenClaw (npm package).
 
@@ -9,7 +9,7 @@ This guide provides end-to-end instructions for recreating the [BRAND_NAME] deve
 ## Overview
 
 We're building:
-- **KVM Virtual Machine** on debian host (100.126.130.17)
+- **KVM Virtual Machine** on debian host (<TAILSCALE-IP-DEBIAN>)
 - **Ubuntu 25.10** guest OS
 - **Tailscale VPN** for remote access
 - **Node.js 22+** runtime environment
@@ -23,7 +23,7 @@ After setup, you'll access OpenClaw gateway from laptop/desktop via Tailscale.
 ## Prerequisites
 
 ### Required Access
-- ✅ Physical or SSH access to debian host (100.126.130.17)
+- ✅ Physical or SSH access to debian host (<TAILSCALE-IP-DEBIAN>)
 - ✅ Tailscale account (gary-online@)
 - ✅ GitHub access to gary-online/openclaw-enterprise
 - ✅ Anthropic API key for Claude
@@ -45,7 +45,7 @@ After setup, you'll access OpenClaw gateway from laptop/desktop via Tailscale.
 
 SSH to the debian host:
 ```bash
-ssh gary@100.126.130.17
+ssh gary@<TAILSCALE-IP-DEBIAN>
 ```
 
 Check KVM/libvirt installation:
@@ -465,8 +465,8 @@ You should see the OpenClaw gateway process listening on port 18789.
 
 From your laptop/desktop (connected via Tailscale):
 
-1. Get the VM's Tailscale IP (e.g., 100.77.223.76)
-2. Open browser to: `http://100.77.223.76:18789/`
+1. Get the VM's Tailscale IP (e.g., <TAILSCALE-IP-VM>)
+2. Open browser to: `http://<TAILSCALE-IP-VM>:18789/`
 3. You should see the OpenClaw Control UI
 
 **Note:** If you want to access from the VM itself, use: `http://127.0.0.1:18789/`
@@ -901,7 +901,7 @@ Automatically backed up via Git (push regularly).
 
 ```bash
 # On VM
-scp ~/.openclaw/credentials/.env gary@100.126.130.17:~/backup/.env.backup
+scp ~/.openclaw/credentials/.env gary@<TAILSCALE-IP-DEBIAN>:~/backup/.env.backup
 
 # Store securely (never commit to git!)
 ```
@@ -922,7 +922,7 @@ scp ~/.openclaw/credentials/.env gary@100.126.130.17:~/backup/.env.backup
 
 3. Restore credentials:
    ```bash
-   scp gary@100.126.130.17:~/backup/.env.backup \
+   scp gary@<TAILSCALE-IP-DEBIAN>:~/backup/.env.backup \
        ~/.openclaw/credentials/.env
    ```
 

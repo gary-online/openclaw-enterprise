@@ -828,8 +828,12 @@ spec:
    # Install Node.js Compose
    npm i -g openclaw
 
-   # Install Tailscale
-   curl -fsSL https://tailscale.com/install.sh | sh
+   # Install Tailscale (download first, then execute)
+   TAILSCALE_SCRIPT=$(mktemp /tmp/tailscale-install-XXXXXX.sh)
+   curl -fsSL https://tailscale.com/install.sh -o "$TAILSCALE_SCRIPT"
+   chmod 600 "$TAILSCALE_SCRIPT"
+   sh "$TAILSCALE_SCRIPT"
+   rm -f "$TAILSCALE_SCRIPT"
    sudo tailscale up
 
    # Set up firewall

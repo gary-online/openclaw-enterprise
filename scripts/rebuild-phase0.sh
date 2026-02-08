@@ -16,6 +16,11 @@ echo ""
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Cleanup trap for temp files
+TMPFILES=()
+cleanup() { for f in "${TMPFILES[@]}"; do rm -f "$f"; done; }
+trap cleanup EXIT INT TERM
+
 # Step 1: System update
 echo "[Step 1/7] Updating system packages..."
 sudo apt-get update
@@ -26,6 +31,7 @@ echo ""
 # Step 2: Install Tailscale (download-then-execute)
 echo "[Step 2/7] Installing Tailscale..."
 TAILSCALE_SCRIPT=$(mktemp /tmp/tailscale-install-XXXXXX.sh)
+TMPFILES+=("$TAILSCALE_SCRIPT")
 curl -fsSL https://tailscale.com/install.sh -o "$TAILSCALE_SCRIPT"
 chmod 600 "$TAILSCALE_SCRIPT"
 sh "$TAILSCALE_SCRIPT"
@@ -36,6 +42,7 @@ echo ""
 # Step 3: Install Node.js 22 (download-then-execute)
 echo "[Step 3/7] Installing Node.js 22..."
 NODESOURCE_SCRIPT=$(mktemp /tmp/nodesource-setup-XXXXXX.sh)
+TMPFILES+=("$NODESOURCE_SCRIPT")
 curl -fsSL https://deb.nodesource.com/setup_22.x -o "$NODESOURCE_SCRIPT"
 chmod 600 "$NODESOURCE_SCRIPT"
 sudo -E bash "$NODESOURCE_SCRIPT"

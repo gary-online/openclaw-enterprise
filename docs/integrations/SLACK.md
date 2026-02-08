@@ -126,7 +126,7 @@ You'll need two key credentials to integrate with OpenClaw.
 3. Store this securely - it's required for API calls
 
 ```
-Example: xoxb-1234567890-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx
+Format: xoxb-<YOUR-WORKSPACE-ID>-<YOUR-TOKEN-ID>-<YOUR-TOKEN-SECRET>
 ```
 
 ### Signing Secret
@@ -137,7 +137,7 @@ Example: xoxb-1234567890-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx
 4. This is used to verify requests from Slack
 
 ```
-Example: 1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p
+Format: <YOUR-SIGNING-SECRET>
 ```
 
 > **Security Warning**: Never commit these credentials to version control. Use environment variables or secure credential management.

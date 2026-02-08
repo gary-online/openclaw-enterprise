@@ -24,7 +24,7 @@
 | **Customers** | 0 (Gary's personal assistant) |
 | **Revenue** | $0 MRR |
 | **Next Milestone** | Recruit 3-5 design partners (Weeks 2-4) |
-| **Infrastructure** | ✅ VM rebuilt and operational (openclaw-vm @ 100.73.250.103) |
+| **Infrastructure** | ✅ VM rebuilt and operational (openclaw-vm @ <TAILSCALE-IP-VM>) |
 
 **Recent events:**
 - ✅ VM rebuilt successfully (Ubuntu 25.10 + Tailscale + OpenClaw via npm)
@@ -46,7 +46,7 @@ Rather than building a full multi-tenant SaaS platform before having customers, 
 - **Infrastructure:** Local VM + Node.js/OpenClaw + Tailscale
 - **Learning:** Validate the workspace framework works
 - **Output:** Functional personal assistant + deployment documentation
-- **Status:** OpenClaw operational on openclaw-vm (100.73.250.103)
+- **Status:** OpenClaw operational on openclaw-vm (<TAILSCALE-IP-VM>)
 
 ### Phase 1: Design Partners (Weeks 2-12)
 - **Goal:** Validate product-market fit with 3-5 real customers
@@ -188,8 +188,8 @@ openclaw-enterprise/
 **Current status:** VM operational, OpenClaw setup in progress
 
 **Setup completed:**
-1. ✅ Created KVM VM on debian host (100.126.130.17)
-2. ✅ Installed Tailscale on VM (IP: 100.73.250.103)
+1. ✅ Created KVM VM on debian host (<TAILSCALE-IP-DEBIAN>)
+2. ✅ Installed Tailscale on VM (IP: <TAILSCALE-IP-VM>)
 3. ✅ Installed Node.js 22+ and OpenClaw (npm)
 4. ✅ Cloned workspace repo to VM
 5. ✅ Configured credentials (.env with API keys)

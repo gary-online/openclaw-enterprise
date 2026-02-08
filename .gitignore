@@ -9,9 +9,11 @@ secrets/
 *.pfx
 *.jks
 
-# Customer deployment artifacts (may contain IPs, SSH details)
+# Customer deployment artifacts (may contain IPs, SSH details, PII)
 design-partners/*/vm-info.txt
 design-partners/*/access-instructions.txt
+design-partners/*/customer-summary.md
+design-partners/*/workspace/
 
 # OpenClaw runtime data
 sessions/
@@ -37,6 +39,7 @@ dist/
 # Temporary files
 tmp/
 *.tmp
+message.txt
 
 # Google service account credentials
 *-credentials.json
