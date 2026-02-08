@@ -1,9 +1,17 @@
 # Secrets - NEVER commit these
 .env
+.env.*
 *.key
 credentials/
 secrets/
 *.pem
+*.p12
+*.pfx
+*.jks
+
+# Customer deployment artifacts (may contain IPs, SSH details)
+design-partners/*/vm-info.txt
+design-partners/*/access-instructions.txt
 
 # OpenClaw runtime data
 sessions/
@@ -13,9 +21,23 @@ logs/
 
 # OS files
 .DS_Store
+Thumbs.db
 *.swp
 *~
 
 # Node
 node_modules/
 dist/
+
+# Archives (may bundle secrets)
+*.tar.gz
+*.zip
+*.tgz
+
+# Temporary files
+tmp/
+*.tmp
+
+# Google service account credentials
+*-credentials.json
+service-account*.json

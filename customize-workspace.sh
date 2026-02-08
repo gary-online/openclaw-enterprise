@@ -3,7 +3,12 @@
 # Interactive script to customize workspace template for a specific customer
 # Usage: ./customize-workspace.sh [customer_name]
 
-set -e
+set -euo pipefail
+
+# Escape special characters for safe sed replacement
+escape_sed() {
+    printf '%s' "$1" | sed 's/[&/\]/\\&/g'
+}
 
 # Color output
 GREEN='\033[0;32m'
@@ -105,27 +110,27 @@ customize_file() {
     local file=$1
     echo "  - $file"
 
-    sed -i "s/\[CUSTOMER_NAME\]/$CUSTOMER_FULL_NAME/g" "$file"
-    sed -i "s/\[CUSTOMER_INDUSTRY\]/$CUSTOMER_INDUSTRY/g" "$file"
-    sed -i "s/\[PRIMARY_USE_CASE\]/$PRIMARY_USE_CASE/g" "$file"
-    sed -i "s/\[COMPANY_SIZE\]/$COMPANY_SIZE/g" "$file"
-    sed -i "s/\[COMPANY_STAGE\]/$COMPANY_STAGE/g" "$file"
-    sed -i "s/\[USER_NAME\]/$USER_NAME/g" "$file"
-    sed -i "s/\[USER_ROLE\]/$USER_ROLE/g" "$file"
-    sed -i "s/\[USER_EMAIL\]/$USER_EMAIL/g" "$file"
-    sed -i "s/\[PREFERRED_NAME\]/$PREFERRED_NAME/g" "$file"
-    sed -i "s/\[WORKING_HOURS\]/$WORKING_HOURS/g" "$file"
-    sed -i "s/\[TIMEZONE\]/$TIMEZONE/g" "$file"
-    sed -i "s/\[PREFERRED_URGENT_CHANNEL\]/$URGENT_CHANNEL/g" "$file"
-    sed -i "s/\[PREFERRED_UPDATE_CHANNEL\]/$UPDATE_CHANNEL/g" "$file"
-    sed -i "s/\[COMMUNICATION_TONE\]/$COMMUNICATION_TONE/g" "$file"
-    sed -i "s/\[VERBOSITY_LEVEL\]/$VERBOSITY_LEVEL/g" "$file"
-    sed -i "s/\[PROACTIVITY_LEVEL\]/$PROACTIVITY_LEVEL/g" "$file"
-    sed -i "s/\[AI_NAME\]/$AI_NAME/g" "$file"
-    sed -i "s/\[AI_ROLE\]/$AI_ROLE/g" "$file"
-    sed -i "s/\[DEPLOYMENT_DATE\]/$DEPLOYMENT_DATE/g" "$file"
-    sed -i "s/\[DATE\]/$DEPLOYMENT_DATE/g" "$file"
-    sed -i "s/\[LAST_UPDATED\]/$DEPLOYMENT_DATE/g" "$file"
+    sed -i "s/\[CUSTOMER_NAME\]/$(escape_sed "$CUSTOMER_FULL_NAME")/g" "$file"
+    sed -i "s/\[CUSTOMER_INDUSTRY\]/$(escape_sed "$CUSTOMER_INDUSTRY")/g" "$file"
+    sed -i "s/\[PRIMARY_USE_CASE\]/$(escape_sed "$PRIMARY_USE_CASE")/g" "$file"
+    sed -i "s/\[COMPANY_SIZE\]/$(escape_sed "$COMPANY_SIZE")/g" "$file"
+    sed -i "s/\[COMPANY_STAGE\]/$(escape_sed "$COMPANY_STAGE")/g" "$file"
+    sed -i "s/\[USER_NAME\]/$(escape_sed "$USER_NAME")/g" "$file"
+    sed -i "s/\[USER_ROLE\]/$(escape_sed "$USER_ROLE")/g" "$file"
+    sed -i "s/\[USER_EMAIL\]/$(escape_sed "$USER_EMAIL")/g" "$file"
+    sed -i "s/\[PREFERRED_NAME\]/$(escape_sed "$PREFERRED_NAME")/g" "$file"
+    sed -i "s/\[WORKING_HOURS\]/$(escape_sed "$WORKING_HOURS")/g" "$file"
+    sed -i "s/\[TIMEZONE\]/$(escape_sed "$TIMEZONE")/g" "$file"
+    sed -i "s/\[PREFERRED_URGENT_CHANNEL\]/$(escape_sed "$URGENT_CHANNEL")/g" "$file"
+    sed -i "s/\[PREFERRED_UPDATE_CHANNEL\]/$(escape_sed "$UPDATE_CHANNEL")/g" "$file"
+    sed -i "s/\[COMMUNICATION_TONE\]/$(escape_sed "$COMMUNICATION_TONE")/g" "$file"
+    sed -i "s/\[VERBOSITY_LEVEL\]/$(escape_sed "$VERBOSITY_LEVEL")/g" "$file"
+    sed -i "s/\[PROACTIVITY_LEVEL\]/$(escape_sed "$PROACTIVITY_LEVEL")/g" "$file"
+    sed -i "s/\[AI_NAME\]/$(escape_sed "$AI_NAME")/g" "$file"
+    sed -i "s/\[AI_ROLE\]/$(escape_sed "$AI_ROLE")/g" "$file"
+    sed -i "s/\[DEPLOYMENT_DATE\]/$(escape_sed "$DEPLOYMENT_DATE")/g" "$file"
+    sed -i "s/\[DATE\]/$(escape_sed "$DEPLOYMENT_DATE")/g" "$file"
+    sed -i "s/\[LAST_UPDATED\]/$(escape_sed "$DEPLOYMENT_DATE")/g" "$file"
     sed -i "s/\[STATUS\]/To be configured/g" "$file"
 }
 

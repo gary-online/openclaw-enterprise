@@ -12,8 +12,7 @@
 # 6. Generates access instructions
 # 7. Emails customer with setup details
 
-set -e  # Exit on error
-set -u  # Exit on undefined variable
+set -euo pipefail
 
 # Color output
 RED='\033[0;31m'
@@ -70,7 +69,9 @@ if ! [[ "$CUSTOMER_EMAIL" =~ ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]
 fi
 
 # Configuration
-OPENCLAW_IMAGE="ghcr.io/openclaw/openclaw:latest"
+# Pin to a specific version tag - update this when upgrading
+OPENCLAW_VERSION="${OPENCLAW_VERSION:-1.0.0}"
+OPENCLAW_IMAGE="ghcr.io/openclaw/openclaw:${OPENCLAW_VERSION}"
 VM_SIZE_DO="s-2vcpu-4gb"  # Digital Ocean size
 VM_SIZE_AWS="t3.medium"    # AWS size
 REGION_DO="nyc3"           # Digital Ocean region
@@ -192,7 +193,7 @@ MAX_RETRIES=30
 RETRY_COUNT=0
 
 while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
-    if ssh -o StrictHostKeyChecking=no -o ConnectTimeout=5 -i "$SSH_KEY_PATH" root@$VM_IP "echo 'SSH ready'" &> /dev/null; then
+    if ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 -i "$SSH_KEY_PATH" root@"$VM_IP" "echo 'SSH ready'" &> /dev/null; then
         log_success "SSH is ready"
         break
     fi
@@ -209,33 +210,48 @@ fi
 # Step 3: Install Docker and dependencies
 log_info "Step 3: Installing Docker and dependencies..."
 
-ssh -i "$SSH_KEY_PATH" root@$VM_IP <<'REMOTE_INSTALL'
-set -e
+ssh -i "$SSH_KEY_PATH" root@"$VM_IP" <<'REMOTE_INSTALL'
+set -euo pipefail
 
 # Update system
 apt-get update
 apt-get upgrade -y
 
-# Install Docker
-curl -fsSL https://get.docker.com -o get-docker.sh
-sh get-docker.sh
-rm get-docker.sh
+# Install Docker (download first, then execute)
+curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
+chmod 600 /tmp/get-docker.sh
+sh /tmp/get-docker.sh
+rm -f /tmp/get-docker.sh
 
 # Install Docker Compose
 apt-get install -y docker-compose
 
 # Install other dependencies
-apt-get install -y git curl wget htop
+apt-get install -y git curl wget htop ufw
 
-# Create openclaw user
-useradd -m -s /bin/bash openclaw
+# Configure firewall
+ufw default deny incoming
+ufw default allow outgoing
+ufw allow 22/tcp
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw --force enable
+
+# Create openclaw user with UID 1001 (matches container user)
+useradd -m -s /bin/bash -u 1001 openclaw
 usermod -aG docker openclaw
 
-# Create directory structure
+# Create directory structure with restricted permissions
 mkdir -p /home/openclaw/.openclaw/workspace
 mkdir -p /home/openclaw/.openclaw/credentials
 mkdir -p /home/openclaw/.openclaw/logs
+chmod 700 /home/openclaw/.openclaw/credentials
 chown -R openclaw:openclaw /home/openclaw/.openclaw
+
+# Disable SSH root login and password auth
+sed -i 's/^#\?PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config
+sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+systemctl reload sshd
 
 echo "Installation complete"
 REMOTE_INSTALL
@@ -245,8 +261,10 @@ log_success "Docker and dependencies installed"
 # Step 4: Deploy OpenClaw container
 log_info "Step 4: Deploying OpenClaw container..."
 
-# Create docker-compose.yml
-cat > /tmp/docker-compose.yml <<EOF
+# Create docker-compose.yml using secure temp file
+COMPOSE_TMPFILE=$(mktemp /tmp/openclaw-compose-XXXXXX.yml)
+chmod 600 "$COMPOSE_TMPFILE"
+cat > "$COMPOSE_TMPFILE" <<EOF
 version: '3.8'
 
 services:
@@ -254,9 +272,13 @@ services:
     image: ${OPENCLAW_IMAGE}
     container_name: openclaw
     restart: unless-stopped
+    user: "1001:1001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=100M
     volumes:
       - /home/openclaw/.openclaw/workspace:/workspace
-      - /home/openclaw/.openclaw/credentials:/credentials
+      - /home/openclaw/.openclaw/credentials:/credentials:ro
       - /home/openclaw/.openclaw/logs:/logs
     environment:
       - OPENCLAW_WORKSPACE=/workspace
@@ -268,14 +290,16 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+    security_opt:
+      - no-new-privileges:true
 EOF
 
 # Copy docker-compose.yml to VM
-scp -i "$SSH_KEY_PATH" /tmp/docker-compose.yml root@$VM_IP:/home/openclaw/docker-compose.yml
-rm /tmp/docker-compose.yml
+scp -i "$SSH_KEY_PATH" "$COMPOSE_TMPFILE" root@"$VM_IP":/home/openclaw/docker-compose.yml
+rm -f "$COMPOSE_TMPFILE"
 
 # Start OpenClaw container
-ssh -i "$SSH_KEY_PATH" root@$VM_IP <<'REMOTE_DEPLOY'
+ssh -i "$SSH_KEY_PATH" root@"$VM_IP" <<'REMOTE_DEPLOY'
 set -e
 cd /home/openclaw
 docker-compose pull
@@ -289,8 +313,10 @@ log_success "OpenClaw container deployed"
 # Step 5: Clone and customize workspace template
 log_info "Step 5: Setting up workspace from template..."
 
-# Create customization script
-cat > /tmp/setup-workspace.sh <<'WORKSPACE_SCRIPT'
+# Create customization script using secure temp file
+WORKSPACE_TMPFILE=$(mktemp /tmp/openclaw-workspace-XXXXXX.sh)
+chmod 600 "$WORKSPACE_TMPFILE"
+cat > "$WORKSPACE_TMPFILE" <<'WORKSPACE_SCRIPT'
 #!/bin/bash
 set -e
 
@@ -432,37 +458,38 @@ echo "Workspace initialized"
 WORKSPACE_SCRIPT
 
 # Copy and execute workspace setup
-scp -i "$SSH_KEY_PATH" /tmp/setup-workspace.sh root@$VM_IP:/tmp/setup-workspace.sh
-ssh -i "$SSH_KEY_PATH" root@$VM_IP "bash /tmp/setup-workspace.sh"
-rm /tmp/setup-workspace.sh
+scp -i "$SSH_KEY_PATH" "$WORKSPACE_TMPFILE" root@"$VM_IP":/tmp/setup-workspace.sh
+ssh -i "$SSH_KEY_PATH" root@"$VM_IP" "bash /tmp/setup-workspace.sh && rm -f /tmp/setup-workspace.sh"
+rm -f "$WORKSPACE_TMPFILE"
 
 log_success "Workspace initialized"
 
 # Step 6: Set up credentials template
 log_info "Step 6: Creating credentials template..."
 
-ssh -i "$SSH_KEY_PATH" root@$VM_IP <<'REMOTE_CREDS'
+ssh -i "$SSH_KEY_PATH" root@"$VM_IP" <<'REMOTE_CREDS'
 cat > /home/openclaw/.openclaw/credentials/.env.template <<'ENVTEMPLATE'
 # OpenClaw Credentials
 # Copy this to .env and fill in your API keys
+# IMPORTANT: Never commit this file to version control
 
 # Required: Claude API key
-ANTHROPIC_API_KEY=sk-ant-xxxxx
+ANTHROPIC_API_KEY=<your-anthropic-api-key>
 
 # Optional: Email configuration
 EMAIL_IMAP_SERVER=imap.gmail.com
 EMAIL_IMAP_PORT=993
 EMAIL_SMTP_SERVER=smtp.gmail.com
 EMAIL_SMTP_PORT=587
-EMAIL_ADDRESS=your-email@company.com
-EMAIL_PASSWORD=your-app-password
+EMAIL_ADDRESS=<your-email-address>
+EMAIL_PASSWORD=<your-app-password>
 
 # Optional: Slack integration
-SLACK_BOT_TOKEN=xoxb-xxxxx
-SLACK_SIGNING_SECRET=xxxxx
+SLACK_BOT_TOKEN=<your-slack-bot-token>
+SLACK_SIGNING_SECRET=<your-slack-signing-secret>
 
 # Optional: Other integrations
-BRAVE_API_KEY=xxxxx
+BRAVE_API_KEY=<your-brave-api-key>
 GOOGLE_SHEETS_CREDENTIALS=/credentials/google-credentials.json
 ENVTEMPLATE
 

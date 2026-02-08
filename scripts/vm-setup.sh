@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 echo "=========================================="
 echo "OpenClaw VM Setup Script"
@@ -8,18 +8,24 @@ echo ""
 
 # Step 3: Install Tailscale
 echo "[Step 3/5] Installing Tailscale..."
-curl -fsSL https://tailscale.com/install.sh | sh
-echo "✓ Tailscale installed"
+TAILSCALE_SCRIPT=$(mktemp /tmp/tailscale-install-XXXXXX.sh)
+curl -fsSL https://tailscale.com/install.sh -o "$TAILSCALE_SCRIPT"
+chmod 600 "$TAILSCALE_SCRIPT"
+sh "$TAILSCALE_SCRIPT"
+rm -f "$TAILSCALE_SCRIPT"
+echo "Tailscale installed"
 echo ""
 
 # Step 4: Install Docker
 echo "[Step 4/5] Installing Docker..."
 sudo apt-get update
-curl -fsSL https://get.docker.com -o get-docker.sh
-sudo sh get-docker.sh
-rm get-docker.sh
-sudo usermod -aG docker $USER
-echo "✓ Docker installed (you'll need to log out and back in for group changes)"
+DOCKER_SCRIPT=$(mktemp /tmp/docker-install-XXXXXX.sh)
+curl -fsSL https://get.docker.com -o "$DOCKER_SCRIPT"
+chmod 600 "$DOCKER_SCRIPT"
+sudo sh "$DOCKER_SCRIPT"
+rm -f "$DOCKER_SCRIPT"
+sudo usermod -aG docker "$USER"
+echo "Docker installed (you'll need to log out and back in for group changes)"
 echo ""
 
 # Step 5: Create directory structure
@@ -27,7 +33,8 @@ echo "[Step 5/5] Creating directory structure..."
 mkdir -p ~/.openclaw/workspace
 mkdir -p ~/.openclaw/credentials
 mkdir -p ~/.openclaw/logs
-echo "✓ Directories created"
+chmod 700 ~/.openclaw/credentials
+echo "Directories created"
 echo ""
 
 echo "=========================================="
