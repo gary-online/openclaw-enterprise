@@ -46,10 +46,10 @@ Environment=HOME=%h
 # Security hardening (user service compatible)
 # Note: ProtectSystem, ProtectHome, ProtectKernel*, PrivateTmp require
 # root capabilities and only work in system services, not user services.
+# Note: SystemCallFilter and MemoryDenyWriteExecute are incompatible
+# with Node.js (V8 JIT requires W+X memory and broader syscalls).
 NoNewPrivileges=yes
 RestrictSUIDSGID=yes
-SystemCallFilter=@system-service
-MemoryDenyWriteExecute=yes
 LockPersonality=yes
 
 [Install]
@@ -91,7 +91,5 @@ echo ""
 echo "Security directives applied:"
 echo "  NoNewPrivileges=yes"
 echo "  RestrictSUIDSGID=yes"
-echo "  SystemCallFilter=@system-service"
-echo "  MemoryDenyWriteExecute=yes"
 echo "  LockPersonality=yes"
 echo ""
