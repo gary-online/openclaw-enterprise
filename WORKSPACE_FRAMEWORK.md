@@ -1,6 +1,6 @@
 # Workspace Framework
 
-> **Status:** Core differentiator for OpenClaw Enterprise
+> **Status:** Core differentiator for Atomik Bot
 
 ## Overview
 

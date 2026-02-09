@@ -1,42 +1,60 @@
 # TOOLS.md - Local Notes
 
-> **Note:** This is the workspace configuration framework for [BRAND_NAME]. In Phase 0, this is Gary's local tool configuration. In Phase 1+, each customer will have their own TOOLS.md defining their integrations (email, Slack, Google Sheets, etc.). See [WORKSPACE_FRAMEWORK.md](WORKSPACE_FRAMEWORK.md) and [workspace-template/TOOLS.md](workspace-template/TOOLS.md) for the customer-facing version.
+This is Atomik's cheat sheet for Gary's infrastructure and tool configuration.
 
-Skills define _how_ tools work. This file is for _your_ specifics — the stuff that's unique to your setup.
+## SSH Hosts
 
-## What Goes Here
+- **openclaw-vm** — Ubuntu VM running OpenClaw gateway
+  - User: gary
+  - Access via Tailscale (use `tailscale status` for current IP)
+  - Bash alias on debian host: `ssh gary@<TAILSCALE-IP>`
 
-Things like:
+- **debian** — Main development host, KVM hypervisor
+  - Tailscale connected
 
-- Camera names and locations
-- SSH hosts and aliases
-- Preferred voices for TTS
-- Speaker/room names
-- Device nicknames
-- Anything environment-specific
+## Bash Aliases (on debian host)
 
-## Examples
+- `openclaw-tunnel` — Opens SSH tunnel to VM port 18789 for web UI access
+- `run-openclaw-vm` — Starts the KVM VM via virsh
 
-```markdown
-### Cameras
+## Services
 
-- living-room → Main area, 180° wide angle
-- front-door → Entrance, motion-triggered
+- **openclaw-gateway** — systemd user service on openclaw-vm
+  - Port: 18789
+  - Restart: `systemctl --user restart openclaw-gateway`
+  - Status: `systemctl --user status openclaw-gateway`
+  - Logs: `journalctl --user -u openclaw-gateway`
 
-### SSH
+## APIs Configured
 
-- home-server → 192.168.1.100, user: admin
+- **Anthropic (Claude)** — AI model API, key in `~/.openclaw/credentials/.env`
+- **Brave Search** — Web search API, key in `~/.openclaw/credentials/.env`
 
-### TTS
+## Web UI
 
-- Preferred voice: "Nova" (warm, slightly British)
-- Default speaker: Kitchen HomePod
-```
+- Access via SSH tunnel: `http://localhost:18789`
+- Chat session: `http://localhost:18789/chat?session=main`
 
-## Why Separate?
+## Security Tools (on openclaw-vm)
 
-Skills are shared. Your setup is yours. Keeping them apart means you can update skills without losing your notes, and share skills without leaking your infrastructure.
+- **UFW** — Firewall, SSH from Tailscale subnet only
+- **fail2ban** — SSH brute-force protection
+- **auditd** — File access monitoring
+- **unattended-upgrades** — Automatic security patches
+
+## Git
+
+- Repo: `gary-online/openclaw-enterprise` (private, GitHub)
+- On VM: `~/.openclaw/workspace`
+- On debian host: `~/Projects/openclaw-enterprise`
+
+## Integrations (Not Yet Configured)
+
+- Email (IMAP/SMTP) — needed for Phase 1
+- Slack — guide at `docs/integrations/SLACK.md`
+- Calendar — not configured
+- CRM — not configured
 
 ---
 
-Add whatever helps you do your job. This is your cheat sheet.
+Update this as new tools and integrations come online.

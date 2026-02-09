@@ -1,8 +1,8 @@
-# [BRAND_NAME] Enterprise Architecture
+# Atomik Bot Architecture
 
 ## Architecture Evolution Overview
 
-This document describes the three-phase architectural evolution of [BRAND_NAME] Enterprise, from personal development to multi-tenant SaaS platform.
+This document describes the three-phase architectural evolution of Atomik Bot, from personal development to multi-tenant SaaS platform.
 
 ```
 Phase 0          Phase 1              Phase 2
@@ -25,7 +25,7 @@ Learning         Validation          Scale
 
 ### Purpose
 Phase 0 provides a personal development environment for:
-- Learning [BRAND_NAME] configuration and capabilities
+- Learning OpenClaw configuration and capabilities
 - Testing agent definitions and workflows
 - Developing business plan and documentation
 - Experimenting with integrations safely
@@ -71,7 +71,7 @@ Phase 0 provides a personal development environment for:
 │                  │  │   OpenClaw     │  │                       │
 │                  │  │    Service     │  │                       │
 │                  │  │                │  │                       │
-│                  │  │  [BRAND_NAME]  │  │                       │
+│                  │  │  OpenClaw  │  │                       │
 │                  │  │   Gateway      │  │                       │
 │                  │  │                │  │                       │
 │                  │  │  Port 8080     │  │                       │
@@ -94,7 +94,7 @@ Phase 0 provides a personal development environment for:
 | **KVM/libvirt** | VM hypervisor on debian |
 | **openclaw-vm** | Ubuntu VM guest, Tailscale networked |
 | **Node.js** | Runtime for OpenClaw npm package |
-| **[BRAND_NAME] Package** | openclaw (npm) |
+| **OpenClaw Package** | openclaw (npm) |
 | **Persistent Volumes** | workspace/, credentials/, logs/ |
 | **Tailscale VPN** | Secure access from laptop/desktop |
 
@@ -155,7 +155,7 @@ Phase 1 validates the business model with real customers:
 │    │ ┌─────────────┐ │ │ ┌─────────────┐ │ │ ┌─────────────┐ │ │
 │    │ │  OpenClaw   │ │ │ │  OpenClaw   │ │ │ │  OpenClaw   │ │ │
 │    │ │             │ │ │ │             │ │ │ │             │ │ │
-│    │ │ [BRAND_NAME]│ │ │ │ [BRAND_NAME]│ │ │ │ [BRAND_NAME]│ │ │
+│    │ │ OpenClaw│ │ │ │ OpenClaw│ │ │ │ OpenClaw│ │ │
 │    │ │   Gateway   │ │ │ │   Gateway   │ │ │ │   Gateway   │ │ │
 │    │ │             │ │ │ │             │ │ │ │             │ │ │
 │    │ │ Port 18789  │ │ │ │ Port 18789  │ │ │ │ Port 18789  │ │ │
@@ -195,9 +195,9 @@ Phase 1 validates the business model with real customers:
 | **VM Size** | 2 vCPU, 4GB RAM (s-2vcpu-4gb / t3.medium) |
 | **OS** | Ubuntu 22.04 LTS |
 | **Node.js** | v22 LTS |
-| **[BRAND_NAME] Package** | openclaw (npm) |
+| **OpenClaw Package** | openclaw (npm) |
 | **Service Manager** | systemd (hardened unit) |
-| **Networking** | Public IP, optional subdomain (customer.openclaw.io) |
+| **Networking** | Public IP, optional subdomain (customer.atomikbot.io) |
 | **SSL** | Let's Encrypt (manual setup initially) |
 | **Deployment** | Automated via deploy-design-partner.sh |
 
@@ -349,7 +349,7 @@ External Services:
 |-----------|---------|
 | **Orchestration** | Kubernetes (GKE, EKS, or AKS) |
 | **Node Pool** | Auto-scaling 3-20 nodes |
-| **Per-Customer Pod** | [BRAND_NAME] instance with resource limits |
+| **Per-Customer Pod** | Atomik Bot instance with resource limits |
 | **Namespace Isolation** | One namespace per customer |
 | **Storage** | Persistent Volume Claims (PVC) for workspaces |
 | **Secrets Management** | Kubernetes Secrets + Vault integration |
@@ -364,7 +364,7 @@ External Services:
 
 ```bash
 # Fully automated customer provisioning
-curl -X POST https://api.openclaw.io/v1/customers \
+curl -X POST https://api.atomikbot.io/v1/customers \
   -H "Authorization: Bearer $ADMIN_TOKEN" \
   -d '{
     "name": "acmecorp",
@@ -393,7 +393,7 @@ curl -X POST https://api.openclaw.io/v1/customers \
 - **High Availability**: Pod auto-restart, multi-zone deployment
 - **Cost Optimization**: Share control plane, automated scaling
 - **Automated Onboarding**: API-driven provisioning
-- **Unified Updates**: Roll out new [BRAND_NAME] versions centrally
+- **Unified Updates**: Roll out new OpenClaw versions centrally
 - **Security**: Network policies, pod isolation, secrets management
 
 ❌ **Limitations:**
@@ -490,7 +490,7 @@ GitHub Repository
     ↓ git pull (manual SSH)
 Personal VM
     ↓ openclaw CLI
-[BRAND_NAME] processes config
+OpenClaw processes config
 ```
 
 ### Phase 1: Design Partners
@@ -501,7 +501,7 @@ Cloud VM (per customer)
     ↓ Onboarding call
 Customer customizes workspace
     ↓ openclaw gateway restart
-[BRAND_NAME] serves customer
+Atomik Bot serves customer
 ```
 
 ### Phase 2: Kubernetes
@@ -512,7 +512,7 @@ Control Plane
     ↓ Kubernetes automation
 Namespace + Pod created
     ↓ Template applied
-[BRAND_NAME] ready for customer
+Atomik Bot ready for customer
 ```
 
 ---
@@ -559,7 +559,7 @@ Namespace + Pod created
 
 **Steps:**
 1. Set up Kubernetes cluster (GKE or EKS)
-2. Build Helm charts for [BRAND_NAME] deployment
+2. Build Helm charts for OpenClaw deployment
 3. Implement customer API + portal
 4. Migrate 1-2 pilot customers (test migration)
 5. Gradually migrate remaining customers
@@ -647,7 +647,7 @@ Phase 1 can achieve high uptime with:
 
 If customer truly needs more, they're not a design partner—they're a Phase 2 customer. Defer them.
 
-### How do we update [BRAND_NAME] in Phase 1?
+### How do we update OpenClaw in Phase 1?
 ```bash
 # Per customer VM:
 ssh openclaw@<customer-ip>

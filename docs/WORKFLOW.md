@@ -6,14 +6,14 @@
 
 ### What Happened
 The original personal development VM (`openclaw-vm` at `<TAILSCALE-IP-VM>`) has been destroyed. This VM previously hosted:
-- [BRAND_NAME] installed as npm package (`npm i -g openclaw`)
+- OpenClaw installed as npm package (`npm i -g openclaw`)
 - Workspace cloned from GitHub
 - Development environment with Tailscale networking
 
 ### Next Steps
 To rebuild the infrastructure:
 1. Follow the **docs/SETUP.md** guide for complete VM rebuild instructions
-2. The guide covers KVM VM creation, OpenClaw installation, [BRAND_NAME] deployment, and workspace setup
+2. The guide covers KVM VM creation, OpenClaw installation, OpenClaw deployment, and workspace setup
 3. After rebuild, all git workflows and operations documented below remain relevant
 
 ### Why This Doesn't Impact Design Partners
@@ -70,7 +70,7 @@ cd ~/.openclaw/workspace
 git pull
 ```
 
-#### 4. Interact with OpenClaw
+#### 4. Interact with Atomik Bot
 ```bash
 # While SSH'd into VM
 openclaw
@@ -240,7 +240,7 @@ openclaw gateway status  # Check service status
 openclaw gateway start
 ```
 
-### Changes Not Reflected in OpenClaw
+### Changes Not Reflected in Atomik Bot
 1. Make sure you pushed: `git status`
 2. Pull on VM: `cd ~/.openclaw/workspace && git pull`
 3. Some changes may require service restart: `openclaw gateway restart`
@@ -283,7 +283,7 @@ This prevents merge conflicts.
 ## Design Partner Deployment
 
 ### Overview
-Phase 1 involves deploying dedicated cloud VMs for design partner customers. Each customer gets their own isolated [BRAND_NAME] instance.
+Phase 1 involves deploying dedicated cloud VMs for design partner customers. Each customer gets their own isolated Atomik Bot instance.
 
 ### Deployment Process
 
@@ -299,7 +299,7 @@ Phase 1 involves deploying dedicated cloud VMs for design partner customers. Eac
 The script automates:
 - Cloud VM provisioning (Digital Ocean or AWS)
 - OpenClaw installation (`npm i -g openclaw`)
-- [BRAND_NAME] service deployment
+- OpenClaw service deployment
 - Workspace template initialization
 - Credential configuration setup
 - Access instruction generation
@@ -310,7 +310,7 @@ After the script completes:
 1. **Configure DNS** (manual step):
    ```bash
    # Add A record in your DNS provider:
-   # acmecorp.openclaw.io -> VM_IP_ADDRESS
+   # acmecorp.atomikbot.io -> VM_IP_ADDRESS
    ```
 
 2. **Customer Onboarding Call**:
@@ -441,7 +441,7 @@ journalctl -u openclaw
 #### Customer Can't Access
 ```bash
 # Verify DNS propagation
-dig acmecorp.openclaw.io
+dig acmecorp.atomikbot.io
 
 # Check firewall rules
 # (Managed by cloud provider - usually auto-configured)

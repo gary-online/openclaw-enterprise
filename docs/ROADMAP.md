@@ -1,8 +1,8 @@
-# OpenClaw Enterprise Development Roadmap
+# Atomik Bot Development Roadmap
 
 ## Executive Summary
 
-This roadmap outlines a realistic, customer-driven path to launch OpenClaw Enterprise. Instead of building features in isolation, we'll start by deploying to real users quickly, learn from their needs, and build the platform only after validating product-market fit.
+This roadmap outlines a realistic, customer-driven path to launch Atomik Bot. Instead of building features in isolation, we'll start by deploying to real users quickly, learn from their needs, and build the platform only after validating product-market fit.
 
 **Philosophy:** Deploy first, automate later. Manual deployments to design partners will teach us what customers actually need before we invest in self-serve infrastructure.
 

@@ -1,10 +1,10 @@
 # Email Integration Guide
 
-This guide provides comprehensive instructions for integrating OpenClaw Enterprise with various email providers, enabling your application to send notifications, monitor inboxes, and automate email-based workflows.
+This guide provides comprehensive instructions for integrating Atomik Bot with various email providers, enabling your application to send notifications, monitor inboxes, and automate email-based workflows.
 
 ## Prerequisites
 
-- OpenClaw Enterprise installation
+- Atomik Bot installation
 - Email account with IMAP/SMTP access
 - Administrative access to email provider settings
 - Understanding of email protocols (IMAP, SMTP, OAuth)
@@ -46,7 +46,7 @@ Gmail requires additional security configuration to allow third-party applicatio
 3. You may need to re-enter your password
 4. Select app: **Mail**
 5. Select device: **Other (Custom name)**
-6. Enter name: `OpenClaw Enterprise`
+6. Enter name: `Atomik Bot`
 7. Click **"Generate"**
 8. Copy the 16-character password (format: `xxxx xxxx xxxx xxxx`)
 
@@ -101,7 +101,7 @@ For production environments, OAuth 2.0 is more secure and doesn't require app pa
    - **Internal**: For workspace accounts only
    - **External**: For any Google account
 3. Fill in application information:
-   - **App name**: OpenClaw Enterprise
+   - **App name**: Atomik Bot
    - **User support email**: your-email@gmail.com
    - **Developer contact**: your-email@gmail.com
 4. Click **"Save and Continue"**
@@ -628,7 +628,7 @@ Create `templates/email/default.html`:
         {{ content }}
     </div>
     <div class="footer">
-        <p>This email was sent by OpenClaw Enterprise</p>
+        <p>This email was sent by Atomik Bot</p>
         <p>{{ from_name }} | {{ from_address }}</p>
     </div>
 </body>

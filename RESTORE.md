@@ -108,7 +108,7 @@ During onboarding:
 - Provide your info:
   - Name: Gary
   - Timezone: America/New_York (or your timezone)
-  - Context: Building OpenClaw Enterprise platform
+  - Context: Building Atomik Bot platform
 - Let it read workspace files
 
 ### Step 7: Install Gateway Service

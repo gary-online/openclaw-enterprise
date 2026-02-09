@@ -1,11 +1,11 @@
 # Google Sheets Integration Guide
 
-This guide provides comprehensive instructions for integrating OpenClaw Enterprise with Google Sheets, enabling your application to read data, write updates, create reports, and automate spreadsheet operations.
+This guide provides comprehensive instructions for integrating Atomik Bot with Google Sheets, enabling your application to read data, write updates, create reports, and automate spreadsheet operations.
 
 ## Prerequisites
 
 - Google account with access to Google Cloud Console
-- OpenClaw Enterprise installation
+- Atomik Bot installation
 - Basic understanding of Google Cloud Platform and service accounts
 - Familiarity with Google Sheets basics
 
@@ -99,7 +99,7 @@ Service accounts allow your application to authenticate without user interaction
 
 1. **Service account name**: `openclaw-sheets-service`
 2. **Service account ID**: Auto-generated (e.g., `openclaw-sheets-service@project-id.iam.gserviceaccount.com`)
-3. **Service account description**: `Service account for OpenClaw Enterprise to access Google Sheets`
+3. **Service account description**: `Service account for Atomik Bot to access Google Sheets`
 4. Click **"Create and Continue"**
 
 **Page 2: Grant this service account access to project** (Optional)

@@ -1,4 +1,4 @@
-# [BRAND_NAME] - AI Automation Platform
+# Atomik Bot - AI Automation Platform
 
 > **Powered by OpenClaw** | Starting with personal assistant, scaling to enterprise
 
@@ -6,7 +6,7 @@
 
 ## Overview
 
-**[BRAND_NAME]** is a commercial AI automation platform that helps businesses automate repetitive workflows through customizable AI agents. Unlike generic AI assistants, [BRAND_NAME] provides a complete workspace framework that lets each customer define their own agents, personality, and business logic.
+**Atomik Bot** is a commercial AI automation platform that helps businesses automate repetitive workflows through customizable AI agents. Unlike generic AI assistants, Atomik Bot provides a complete workspace framework that lets each customer define their own agents, personality, and business logic.
 
 **The Core Differentiator:** Our workspace framework (AGENTS.md, SOUL.md, IDENTITY.md, TOOLS.md, USER.md) turns AI from a one-size-fits-all chatbot into a fully customizable automation system tailored to your specific business.
 
@@ -70,7 +70,7 @@ Rather than building a full multi-tenant SaaS platform before having customers, 
 
 ---
 
-## What Makes [BRAND_NAME] Different
+## What Makes Atomik Bot Different
 
 ### The Workspace Framework
 
@@ -95,7 +95,7 @@ See [WORKSPACE_FRAMEWORK.md](WORKSPACE_FRAMEWORK.md) for details.
 
 ### Competitive Positioning
 
-| Feature | [BRAND_NAME] | GitHub Copilot | Cursor | Zapier | Enterprise AI |
+| Feature | Atomik Bot | GitHub Copilot | Cursor | Zapier | Enterprise AI |
 |---------|--------------|----------------|--------|--------|---------------|
 | **Custom AI Personality** | ✅ Full control | ❌ Fixed | ❌ Fixed | ❌ N/A | ⚠️ IT only |
 | **Custom Agents** | ✅ Define in markdown | ❌ N/A | ❌ N/A | ⚠️ Rigid | ⚠️ IT only |
@@ -391,7 +391,7 @@ See [Business_Plan.md](Business_Plan.md) for full market analysis.
 **Proprietary Software** - All rights reserved.
 
 - **OpenClaw core:** Apache 2.0 (open source)
-- **[BRAND_NAME] wrapper:** Proprietary (this repository)
+- **Atomik Bot:** Proprietary (this repository)
 - **Workspace framework:** Proprietary
 - **Customer workspaces:** Customer owns their config files
 

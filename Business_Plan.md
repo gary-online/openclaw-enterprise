@@ -1,4 +1,4 @@
-# OpenClaw Enterprise Solutions
+# Atomik Bot Solutions
 ## Business Plan
 
 **Version:** 1.2
@@ -26,7 +26,7 @@
 
 ## Executive Summary
 
-**OpenClaw Enterprise Solutions** delivers an AI-powered automation gateway that integrates directly into workplace communication platforms (Slack, Microsoft Teams) and provides intelligent agents capable of controlling browsers, spreadsheets, and email systems on behalf of knowledge workers.
+**Atomik Bot Solutions** delivers an AI-powered automation gateway that integrates directly into workplace communication platforms (Slack, Microsoft Teams) and provides intelligent agents capable of controlling browsers, spreadsheets, and email systems on behalf of knowledge workers.
 
 ### The Opportunity
 

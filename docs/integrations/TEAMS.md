@@ -1,12 +1,12 @@
 # Microsoft Teams Integration Guide
 
-This guide provides step-by-step instructions for integrating OpenClaw Enterprise with Microsoft Teams, enabling your application to send notifications, interact with channels, and respond to user commands within Teams.
+This guide provides step-by-step instructions for integrating Atomik Bot with Microsoft Teams, enabling your application to send notifications, interact with channels, and respond to user commands within Teams.
 
 ## Prerequisites
 
 - Microsoft 365 account with admin permissions
 - Azure subscription (free tier works)
-- OpenClaw Enterprise installation
+- Atomik Bot installation
 - Basic understanding of Azure AD and OAuth 2.0
 
 ## Table of Contents
@@ -217,11 +217,11 @@ Create `manifest.json`:
   },
   "name": {
     "short": "OpenClaw",
-    "full": "OpenClaw Enterprise Integration"
+    "full": "Atomik Bot Integration"
   },
   "description": {
     "short": "OpenClaw integration for Microsoft Teams",
-    "full": "Connect your Teams workspace with OpenClaw Enterprise for automated workflows and notifications."
+    "full": "Connect your Teams workspace with Atomik Bot for automated workflows and notifications."
   },
   "icons": {
     "outline": "outline.png",

@@ -1,11 +1,11 @@
 # Slack Integration Guide
 
-This guide walks you through setting up Slack integration for OpenClaw Enterprise, allowing your application to send notifications, receive commands, and interact with your Slack workspace.
+This guide walks you through setting up Slack integration for Atomik Bot, allowing your application to send notifications, receive commands, and interact with your Slack workspace.
 
 ## Prerequisites
 
 - A Slack workspace where you have admin permissions
-- OpenClaw Enterprise installation
+- Atomik Bot installation
 - Basic understanding of OAuth and API tokens
 
 ## Table of Contents
@@ -39,7 +39,7 @@ This guide walks you through setting up Slack integration for OpenClaw Enterpris
 1. Go to **Settings** > **Basic Information**
 2. Under **Display Information**:
    - Add an **App Icon** (512x512 px recommended)
-   - Set a **Short Description**: "OpenClaw Enterprise integration"
+   - Set a **Short Description**: "Atomik Bot integration"
    - Add a **Background Color** for your app
 3. Click **"Save Changes"**
 

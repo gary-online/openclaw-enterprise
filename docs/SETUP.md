@@ -2,7 +2,7 @@
 
 > **Purpose:** Complete instructions to rebuild the personal development VM from scratch on the debian host (<TAILSCALE-IP-DEBIAN>).
 
-This guide provides end-to-end instructions for recreating the [BRAND_NAME] development environment using KVM, Tailscale, Node.js, and OpenClaw (npm package).
+This guide provides end-to-end instructions for recreating the Atomik Bot development environment using KVM, Tailscale, Node.js, and OpenClaw (npm package).
 
 ---
 
@@ -267,7 +267,7 @@ OpenClaw is now installed! The executable is available at `/usr/bin/openclaw` or
 
 ## Step 4: Create Directory Structure
 
-### 4.1 Create [BRAND_NAME] Directories
+### 4.1 Create OpenClaw Directories
 
 ```bash
 # Create base directory
@@ -459,7 +459,7 @@ You should see the OpenClaw gateway process listening on port 18789.
 
 ---
 
-## Step 8: Test OpenClaw Access
+## Step 8: Test Atomik Bot Access
 
 ### 8.1 Access via Web Browser
 
@@ -467,22 +467,22 @@ From your laptop/desktop (connected via Tailscale):
 
 1. Get the VM's Tailscale IP (e.g., <TAILSCALE-IP-VM>)
 2. Open browser to: `http://<TAILSCALE-IP-VM>:18789/`
-3. You should see the OpenClaw Control UI
+3. You should see the Atomik Bot Control UI
 
 **Note:** If you want to access from the VM itself, use: `http://127.0.0.1:18789/`
 
 ### 8.2 Test Basic Functionality
 
-In the OpenClaw web interface:
+In the Atomik Bot web interface:
 
 1. Send a test message: "Hello, what can you do?"
-2. OpenClaw should respond based on your workspace configuration
+2. Atomik Bot should respond based on your workspace configuration
 3. Try asking: "What files are in my workspace?"
 4. Try asking: "Read AGENTS.md and tell me about the agents"
 
 ### 8.3 Verify Workspace Integration
 
-OpenClaw should be able to read and interact with files in `~/.openclaw/workspace/`, which contains your cloned repository with AGENTS.md, SOUL.md, etc.
+Atomik Bot should be able to read and interact with files in `~/.openclaw/workspace/`, which contains your cloned repository with AGENTS.md, SOUL.md, etc.
 
 ---
 
@@ -524,7 +524,7 @@ source ~/.bashrc
 
 Now you can:
 - Type `openclaw` to SSH to VM
-- Type `openclaw-tui` to launch [BRAND_NAME] directly
+- Type `openclaw-tui` to launch OpenClaw directly
 
 ---
 
@@ -539,12 +539,12 @@ Run through this checklist to ensure everything works:
 | **1. VM Running** | `virsh list` (on debian host) | openclaw-vm is running | ☐ |
 | **2. Tailscale Active** | `tailscale status` (on VM) | Shows other devices | ☐ |
 | **3. SSH from Laptop** | `ssh gary@100.70.XXX.XXX` | Connects without password | ☐ |
-| **4. OpenClaw Running** | `openclaw gateway status` (on VM) | OpenClaw service running | ☐ |
+| **4. Atomik Bot Running** | `openclaw gateway status` (on VM) | OpenClaw service running | ☐ |
 | **5. Workspace Cloned** | `ls ~/.openclaw/workspace` (on VM) | Shows git repo files | ☐ |
 | **6. Credentials Set** | `grep ANTHROPIC_API_KEY ~/.openclaw/credentials/.env` | Shows API key is present | ☐ |
 | **7. Logs Directory** | `ls ~/.openclaw/logs` (on VM) | Directory exists | ☐ |
 | **8. Service Logs** | `journalctl -u openclaw` | No error messages | ☐ |
-| **9. TUI Access** | `openclaw` | [BRAND_NAME] interface loads | ☐ |
+| **9. TUI Access** | `openclaw` | Atomik Bot interface loads | ☐ |
 | **10. Test Query** | Send "Hello" in TUI | Gets response | ☐ |
 
 ### 10.2 Full Workflow Test
@@ -570,7 +570,7 @@ ls TEST.md
 # 4. Restart service to pick up changes
 openclaw gateway restart
 
-# 5. Test in [BRAND_NAME]
+# 5. Test in Atomik Bot
 openclaw
 # In TUI: "Do you see a file named TEST.md?"
 # Should say yes
@@ -686,7 +686,7 @@ openclaw gateway status
 
 ### Issue 3: Workspace Not Syncing
 
-**Symptoms:** Changes pushed to GitHub don't appear in OpenClaw
+**Symptoms:** Changes pushed to GitHub don't appear in Atomik Bot
 
 **Solutions:**
 1. Pull changes on VM:
@@ -808,7 +808,7 @@ openclaw gateway status
    git remote set-url origin git@github.com:gary-online/openclaw-enterprise.git
    ```
 
-### Issue 8: [BRAND_NAME] TUI Freezes
+### Issue 8: OpenClaw TUI Freezes
 
 **Symptoms:** `openclaw` hangs or doesn't respond
 
@@ -844,7 +844,7 @@ openclaw gateway status
   ```
 
 ### Monthly
-- Update [BRAND_NAME]:
+- Update OpenClaw:
   ```bash
   npm i -g openclaw@latest
   openclaw gateway restart
@@ -948,7 +948,7 @@ ssh gary@100.70.XXX.XXX  # (Replace with your Tailscale IP)
 # Or use alias:
 openclaw
 
-# Access [BRAND_NAME] TUI
+# Access OpenClaw TUI
 openclaw-tui
 # Or:
 openclaw
@@ -983,7 +983,7 @@ You've successfully:
 - ✅ Created persistent volume structure
 - ✅ Cloned workspace from GitHub
 - ✅ Configured credentials (.env)
-- ✅ Deployed [BRAND_NAME] service
+- ✅ Deployed OpenClaw service
 - ✅ Verified end-to-end functionality
 
 Your personal development environment is ready for Phase 1 design partner deployments!
