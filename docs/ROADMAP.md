@@ -12,13 +12,13 @@ This roadmap outlines a realistic, customer-driven path to launch Atomik Bot. In
 
 | Phase | Timeline | Goal | Customers | Revenue | Status |
 |-------|----------|------|-----------|---------|--------|
-| **Phase 0** | Week 1 | Personal validation | 1 (you) | $0 | Starting |
-| **Phase 1a** | Weeks 2-4 | Recruit design partners | 0 | $0 | Planned |
-| **Phase 1b** | Weeks 5-8 | Manual deployments | 3-5 | $0 | Planned |
-| **Phase 1c** | Weeks 9-12 | Learn & iterate | 3-5 | $1,500-2,500/mo | Planned |
-| **Phase 2a** | Weeks 13-18 | Build platform | 3-5 | $1,500-2,500/mo | Future |
-| **Phase 2b** | Weeks 19-20 | Migrate partners | 3-5 | $1,500-2,500/mo | Future |
-| **Phase 3** | Weeks 21-24 | Self-serve launch | 20-50 | $10,000-25,000/mo | Future |
+| **Phase 0** | Week 1 | Personal validation | 1 (you) | $0 | ✅ Complete |
+| **Phase 1a** | Weeks 2-4 | Recruit design partners | 0 | $0 | Active |
+| **Phase 1b** | Weeks 5-8 | Free pilot deployments | 3-5 | $0 (free pilot) | Planned |
+| **Phase 1c** | Weeks 9-12 | Convert to paid | 3-5 | $1,500-2,500/mo | Planned |
+| **Phase 2a** | Weeks 13-18 | Build platform | 5-10 | $2,500-4,500/mo | Future |
+| **Phase 2b** | Weeks 19-20 | Migrate partners | 5-10 | $2,500-4,500/mo | Future |
+| **Phase 3** | Weeks 21-24 | Self-serve launch | 20-30 | $9,000-13,500/mo | Future |
 
 **Key Insight:** Revenue starts at Week 9, platform investment starts at Week 13. This ensures we're building what customers will pay for.
 

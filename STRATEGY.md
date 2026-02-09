@@ -15,7 +15,7 @@
 - **Market Size:** $7.8B TAM (US mid-market AI automation)
 - **Unique Approach:** Phased validation before platform build (bootstrap → design partners → multi-tenant SaaS)
 - **Core Differentiator:** Workspace Framework (AGENTS.md, SOUL.md, IDENTITY.md, TOOLS.md, USER.md)
-- **Competitive Advantage:** 65-75% cheaper than Intercom/Zendesk, only player with $0 free tier and full customization
+- **Competitive Advantage:** Only AI automation platform with version-controlled, git-based workspace customization
 
 ### Current Status
 
@@ -36,7 +36,7 @@ Become the de facto platform for AI-powered business automation by making intell
 Empower knowledge workers to reclaim 10+ hours per week from repetitive tasks by providing AI agents that understand their specific business context, integrate with their tools, and work transparently within their workflows.
 
 ### Strategic Intent
-- **Phase 0-1 (2026 Q1-Q2):** Validate product-market fit with 3-10 design partners paying $500-1,500/month
+- **Phase 0-1 (2026 Q1-Q2):** Validate product-market fit with 3-10 design partners (free 8-week pilot, then $500/month)
 - **Phase 2 (2026 Q3-Q4):** Build multi-tenant platform and scale to 20-50 customers ($150K-300K ARR)
 - **Phase 3 (2027):** Scale to $1M+ ARR and achieve Series A readiness
 
@@ -55,11 +55,11 @@ Empower knowledge workers to reclaim 10+ hours per week from repetitive tasks by
 - **Transparent and portable:** No black-box AI — everything is inspectable, version-controlled, and customer-owned
 - **High switching costs:** Deep customization creates strong lock-in once customers invest in their workspace
 
-### 3. Aggressive Pricing and Transparency
-- **Only free tier in market:** $0 Starter plan vs. competitors requiring payment upfront
-- **65-75% cheaper per task:** $0.25-0.35/task vs. Intercom ($0.99) and Zendesk ($1.50-2.00)
-- **No "contact sales" opacity:** Public pricing, self-serve plans, clear value proposition
-- **Bootstrap-friendly:** Low-cost design partner deployments (~$24/mo) enable capital-efficient validation
+### 3. Simple, Transparent Pricing
+- **Free 8-week pilot:** Design partners validate before paying
+- **$500/month early adopter rate:** Simple flat rate, no credit-guessing games (unlike Lindy, Relevance AI)
+- **$0 Starter tier (Phase 2):** Product-led growth engine for self-serve launch
+- **Bootstrap-friendly:** Low-cost design partner deployments (~$24/mo infrastructure) enable capital-efficient validation
 
 ### 4. Pragmatic Technology Choices
 - **Phase 0:** Personal KVM VM (free, isolated, learning environment)
@@ -128,7 +128,7 @@ Empower knowledge workers to reclaim 10+ hours per week from repetitive tasks by
 **Success Criteria:**
 - [ ] 3-5 design partners recruited
 - [ ] Each has clear pain point (10+ hours/week on manual tasks)
-- [ ] Budget authority confirmed ($500-1,500/month after pilot)
+- [ ] Budget authority confirmed ($500/month after pilot)
 - [ ] Commitment to weekly 30-min feedback calls
 
 **Ideal Design Partner Profile:**
@@ -180,9 +180,9 @@ Empower knowledge workers to reclaim 10+ hours per week from repetitive tasks by
 - [ ] At least 1 customer willing to be a reference
 
 **Revenue Model:**
-- Weeks 1-8: Free beta (validation phase)
-- Weeks 9-12: $500/month early adopter rate
-- Future: Migrate to platform pricing or stay on dedicated VM at $1,000/month
+- Weeks 1-8: Free pilot (validation phase)
+- Weeks 9+: $500/month early adopter rate
+- Phase 2: Migrate to platform tiered pricing ($0-$799/month)
 
 **Decision Point (Week 12):** Build platform if we have 2+ paying customers, clear product direction, and confidence in scaling to 20+ customers.
 
@@ -240,7 +240,7 @@ Empower knowledge workers to reclaim 10+ hours per week from repetitive tasks by
 **Open to public, acquire 20-50 customers**
 
 **Activities:**
-- Launch marketing site (openclaw.ai)
+- Launch marketing site (atomikbot.io)
 - Product Hunt launch
 - Content marketing (blog posts, case studies, use case guides)
 - SEO/SEM campaigns
@@ -300,10 +300,10 @@ Empower knowledge workers to reclaim 10+ hours per week from repetitive tasks by
 Combines seat-based access with usage-based execution to capture value at scale while ensuring predictable revenue.
 
 **Competitive Benchmark:**
-- Intercom Fin: $0.99/resolution
-- Zendesk AI: $1.50-2.00/resolution
-- Ada Support: $30K-300K/year (enterprise only)
-- **OpenClaw:** $0.25-0.35/task (65-75% cheaper)
+- Lindy.ai: $49.99-299.99/mo (credit-based, unpredictable costs)
+- Relevance AI: $19-199/mo (credit-based)
+- Dust.tt: ~$29-45/user/mo (per-seat, no free tier)
+- **Atomik Bot:** Free 8-week pilot, then $500/mo flat rate
 
 #### Pricing Tiers (Phase 2+)
 
@@ -362,10 +362,11 @@ Combines seat-based access with usage-based execution to capture value at scale 
 ---
 
 #### Pricing Rationale
-- **$299 Pro entry:** Above "toy" pricing, below $500 director approval threshold
-- **$0.25-0.35/task:** 65-75% cheaper than Intercom/Zendesk (aggressive market entry)
-- **Free tier:** Only player with $0 entry (Intercom, Zendesk, Ada all require payment)
-- **Enterprise at $50K+:** Undercuts Ada's $30K minimum by offering more value
+- **Free 8-week pilot:** Removes risk for design partners, builds trust
+- **$500/mo early adopter:** Below director approval threshold, high enough to signal value
+- **$299 Pro (Phase 2):** Above "toy" pricing, accessible for SMB departments
+- **$0 Starter (Phase 2):** Product-led growth engine for self-serve acquisition
+- **Flat rate vs. credits:** Predictable cost — competitors' credit-based pricing creates bill shock
 
 #### Revenue Mix Target (Steady State)
 - **Starter:** 0% revenue (growth engine)
@@ -448,10 +449,10 @@ Combines seat-based access with usage-based execution to capture value at scale 
 3. **For IT:** "Enterprise-ready AI that works within your security perimeter"
 
 **Differentiation:**
-- **vs. ChatGPT/Claude:** Not just conversations — integrated automation that runs on schedule
-- **vs. Zapier/Make:** Intelligent agents, not rigid workflows
-- **vs. GitHub Copilot:** Works across all business processes, not just code
-- **vs. Enterprise AI (Moveworks):** Accessible pricing ($500/mo vs. $100K+/year), faster deployment
+- **vs. Lindy.ai/Relevance AI:** Transparent, version-controlled AI behavior vs. opaque credit-burning black boxes
+- **vs. Dust.tt:** Free pilot + flat pricing vs. expensive per-seat model with no free tier
+- **vs. n8n/Make:** AI-native with persistent context vs. workflow automation with AI bolted on
+- **vs. ChatGPT/Claude:** Not just conversations — integrated automation tailored to your business
 
 ---
 
@@ -459,44 +460,45 @@ Combines seat-based access with usage-based execution to capture value at scale 
 
 ### Market Segmentation
 
-#### Primary Target: Mid-Market Companies (100-1,000 employees)
+#### Phase 1 Target: Small Business (20-100 employees)
 
-**Why Mid-Market?**
-- Large enough to have automation ROI ($100K+ potential annual savings)
-- Small enough to lack dedicated automation teams
-- Faster procurement cycles than enterprise
-- Often use Slack/Teams as primary communication
+**Why SMB first?**
+- Short sales cycles — founder/VP can say yes without procurement
+- Accessible decision makers — direct relationship with buyer
+- Real pain points — too small for dedicated automation teams, too big to ignore inefficiency
+- Fast feedback loops — deploy and iterate in days, not months
 
-**Ideal Customer Profile:**
-- Revenue: $10M-$500M
-- Employees: 100-1,000
-- Industries: Professional services, financial services, technology, healthcare admin
-- Tech stack: Cloud-first, Slack or Teams deployed
-- Pain: Scaling operations without proportional headcount
+**Ideal Phase 1 Customer:**
+- Employees: 20-100
+- Industries: Professional services, real estate, recruiting, sales teams
+- Pain: 10+ hours/week on manual tasks (email triage, lead research, reports)
+- Tech stack: Uses email, Slack/Teams, spreadsheets
+- Decision maker: Founder, VP, or department head
 
 ---
 
-#### Secondary Target: Enterprise Departments (1,000+ employees)
+#### Phase 2+ Target: Mid-Market Companies (100-1,000 employees)
 
-**Entry Strategy:**
-- Land in single department (Finance, HR, Sales Ops)
-- Prove ROI with measurable metrics
-- Expand to adjacent departments
+**Why mid-market later?**
+- Larger contract values ($5K-$20K ACV)
+- Longer sales cycles — need case studies and references from Phase 1
+- Multi-department expansion potential
+- Faster procurement than enterprise
 
-**Ideal Department Profile:**
-- 20-100 person teams
-- High volume of repetitive tasks
-- Existing frustration with manual processes
+**Ideal Mid-Market Customer:**
+- Revenue: $10M-$500M
+- Employees: 100-1,000
+- Entry: Land in one department, expand to adjacent teams
 - Budget authority at director level
 
 ---
 
-#### Future Target: Small Business (20-100 employees)
+#### Future Target: Enterprise (1,000+ employees)
 
-**Deferred because:**
-- Lower contract values
-- Higher churn risk
-- Requires self-serve product (later phase)
+**Deferred to Phase 3+ because:**
+- Requires SOC 2, SSO, on-prem options
+- Long sales cycles (60-90 days)
+- Need sales team (can't founder-sell at scale)
 
 ---
 
@@ -517,76 +519,77 @@ Conservative target: 0.025% of US mid-market
 
 ## Competitive Analysis
 
-### Direct Competitors: AI Customer Service & Automation Platforms
+### Direct Competitors: AI Agent & Automation Platforms
 
-#### 1. Intercom Fin AI Agent
-- **Cost per Resolution:** $0.99/resolution
-- **Cost per Seat:** $29-139/seat/month
-- **Model:** Hybrid (seat-based + per-resolution)
-- **Self-Serve:** ✅ Yes
-- **Strengths:** Pioneer of per-resolution pricing, strong brand
-- **Weaknesses:** Customer service only, requires seat purchase to access AI
-
----
-
-#### 2. Zendesk AI
-- **Cost per Seat:** $19-169/agent/month
-- **Cost per Resolution:** $1.50 (committed) or $2.00 (pay-as-you-go)
-- **Free Resolutions:** 5-15/agent/month depending on plan
-- **Strengths:** Massive market presence, trusted enterprise brand
-- **Weaknesses:** Complex pricing, resolution costs add up fast, add-ons required for full AI
+#### 1. Lindy.ai
+- **Pricing:** Free (400 credits/mo) | Pro $49.99/mo (5K credits) | Business $299.99/mo (30K credits)
+- **Model:** Credit-based (variable burn rate per action)
+- **Strengths:** 4,000+ integrations, easy no-code setup, strong template library
+- **Weaknesses:** Credit consumption is unpredictable and opaque; free plan effectively useless; black-box AI behavior
+- **Our Advantage:** Workspace Framework makes AI behavior transparent and version-controlled — you can `git diff` your AI's behavior, impossible in Lindy's UI
 
 ---
 
-#### 3. Ada Support
-- **Pricing Model:** Enterprise-only, quote-based
-- **Starting Price:** $30,000/year minimum
-- **Median Price:** $70,001/year (Vendr data, 96 deals)
-- **High-Volume:** $300,000+/year
-- **Strengths:** Powerful enterprise platform, handles massive scale
-- **Weaknesses:** No transparency, no self-serve, 6-figure commitments, long sales cycles
+#### 2. Relevance AI
+- **Pricing:** Free (100 credits/day) | Pro $19/mo (10K credits) | Team $199/mo (10 users)
+- **Model:** Credit-based
+- **Strengths:** Multi-agent orchestration, 9,000+ tools, SOC 2 certified, low entry price
+- **Weaknesses:** Steep learning curve despite "low-code" marketing; credit costs hard to predict at scale; poor customer support
+- **Our Advantage:** Plain-text markdown workspace files vs. proprietary web UI — no vendor lock-in for agent configuration
 
 ---
 
-### Indirect Competitors
+#### 3. Dust.tt
+- **Pricing:** Pro ~$29/user/mo | Enterprise ~$45/user/mo | No free tier (15-day trial only)
+- **Model:** Per-seat
+- **Strengths:** Model-agnostic (GPT-4, Claude), deep knowledge-base integration, strong enterprise features (SSO, SCIM)
+- **Weaknesses:** No free tier; per-seat pricing expensive for larger teams; fewer integrations; internal-focused (not external automation)
+- **Our Advantage:** Free pilot + flat $500/mo beats per-seat pricing; Workspace Framework provides "infrastructure as code" for AI behavior that Dust can't match
 
-| Competitor | Strength | Weakness | Our Advantage |
-|------------|----------|----------|---------------|
-| **Zapier** | Massive app ecosystem, brand recognition | No AI intelligence, requires manual setup | AI understands intent; no workflow building |
-| **UiPath** | Enterprise RPA leader, robust automation | Expensive ($25/mo+), complex, desktop-focused | Chat-native, instant deployment, lower cost |
-| **Microsoft Copilot** | Native Office integration, massive distribution | General purpose ($30/user/mo), no deep automation | Purpose-built for task execution, broader reach |
-| **Moveworks** | Strong enterprise IT automation | Narrow focus (IT helpdesk), $100K+ ACV | Broader use cases, accessible pricing |
+---
+
+#### 4. n8n
+- **Pricing:** Community Edition free (self-hosted) | Starter ~$24/mo | Pro ~$60/mo | Enterprise custom
+- **Model:** Execution-based
+- **Strengths:** Open-source, self-hosting option, developer-friendly, 400+ integrations, AI agent nodes
+- **Weaknesses:** Steep learning curve; AI agents lack persistent memory and context; critical security vulnerabilities (Feb 2026); self-hosting requires expertise
+- **Our Advantage:** AI-native with persistent context (USER.md, AGENTS.md) vs. stateless workflow nodes with AI bolted on; managed VM approach avoids self-hosting security burden
+
+---
+
+#### 5. Make (formerly Integromat)
+- **Pricing:** Free (1K ops/mo) | Core $9/mo | Pro $16/mo | Teams $29/mo
+- **Model:** Operation-based
+- **Strengths:** Lowest entry price ($9/mo), 2,000+ integrations, visual automation builder
+- **Weaknesses:** AI is secondary to workflow automation; operation-based pricing surprises users; not purpose-built for knowledge worker tasks
+- **Our Advantage:** Purpose-built for knowledge workers (email, research, reports) with transparent AI customization vs. generic visual automation
 
 ---
 
 ### Competitive Comparison Matrix
 
-| Feature | Intercom Fin | Zendesk AI | Ada Support | **OpenClaw** |
-|---------|--------------|------------|-------------|--------------|
-| **Entry Price** | $29/mo + $0.99/res | $19/agent/mo | $30K/year | **$0 (Free tier)** |
-| **Per Resolution/Task** | $0.99 | $1.50-$2.00 | Quote-based | **$0.25-$0.35** |
-| **Per Seat** | $29-139/mo | $19-169/mo | Bundled | **$0-$16/user** |
-| **Self-Serve** | ✅ Yes | ✅ Yes | ❌ No | **✅ Yes** |
-| **Free Tier** | ❌ No | ❌ No | ❌ No | **✅ Yes** |
-| **Browser Automation** | ❌ No | ❌ No | ❌ No | **✅ Yes** |
-| **Excel/Spreadsheet** | ❌ No | ❌ No | ❌ No | **✅ Yes** |
-| **Email Automation** | Limited | Limited | Limited | **✅ Full** |
-| **Slack/Teams Native** | Partial | Partial | Partial | **✅ Primary** |
-| **Customizable AI Personality** | ❌ No | ❌ No | ❌ No | **✅ Full control** |
-| **Version Controlled Config** | ❌ No | ❌ No | ❌ No | **✅ Git-based** |
-| **Pricing Transparency** | High | Medium | Low | **High** |
+| Feature | Lindy.ai | Relevance AI | Dust.tt | n8n | Make | **Atomik Bot** |
+|---------|----------|-------------|---------|-----|------|----------------|
+| **Entry Price** | $49.99/mo | $19/mo | ~$29/user/mo | Free (self-host) | $9/mo | **Free pilot, then $500/mo** |
+| **Free Tier** | Limited | Limited | ❌ No | ✅ Self-host | Limited | **✅ 8-week pilot** |
+| **AI Customization** | Prompt templates | Web UI playbooks | Web builder | Workflow nodes | Visual modules | **Version-controlled markdown** |
+| **Persistent AI Context** | ❌ No | ❌ No | Partial | ❌ No | ❌ No | **✅ Full (USER.md, AGENTS.md)** |
+| **Git-Based Config** | ❌ No | ❌ No | ❌ No | ❌ No | ❌ No | **✅ Yes** |
+| **Self-Hosted Option** | ❌ No | ❌ No | ❌ No | ✅ Yes | ❌ No | **✅ Dedicated VM** |
+| **Pricing Model** | Credits (opaque) | Credits (opaque) | Per-seat | Executions | Operations | **Flat rate** |
+| **Knowledge Worker Focus** | General | Sales/BDR | Internal knowledge | Developer workflows | General automation | **✅ Email, research, reports** |
+| **Data Isolation** | Shared | Shared | Shared | Self-host only | Shared | **✅ Dedicated VM per customer** |
 
 ---
 
 ### Sustainable Competitive Advantages
 
-1. **Workspace Framework:** Version-controlled, customizable AI personality and agents (no competitor offers this)
-2. **Multi-Modal Agents:** Browser + Excel + Email in one platform (competitors are single-mode)
-3. **Conversational Interface:** Users interact naturally via chat — no training required
-4. **Rapid Deployment:** Minutes to value vs. weeks for traditional RPA
-5. **Aggressive Pricing:** 65-75% cheaper than Intercom/Zendesk per task
-6. **Free Tier:** Only player offering $0 entry point for product-led growth
-7. **Transparency:** No hidden costs, no "contact sales" — builds trust
+1. **Workspace Framework (unique):** Version-controlled markdown files define AI behavior — diff, review, rollback, collaborate. No competitor offers this.
+2. **Transparency and Auditability:** `git log` changes to AI behavior for compliance — critical for regulated industries (finance, legal, healthcare)
+3. **Flat-Rate Pricing:** No credit-guessing games. $500/mo, predictable cost vs. opaque credit systems (Lindy, Relevance AI)
+4. **Customer Data Isolation:** Dedicated VM per customer in Phase 1 — stronger isolation than any shared-infrastructure competitor
+5. **Persistent AI Context:** USER.md and AGENTS.md give the AI memory and understanding of the customer's specific business — not just stateless task execution
+6. **White-Glove Onboarding:** Design partner model provides deep customization that self-serve competitors can't match
 
 ---
 
@@ -703,19 +706,19 @@ customer-workspace/
 
 | Metric | Q1 | Q2 | Q3 | Q4 | Total |
 |--------|-----|-----|-----|-----|-------|
-| **Phase** | 0 + 1 (Design) | 1 (Design) | 2 (Self-Serve) | 2 (Self-Serve) | - |
-| **New Customers** | 3 | 7 | 10 | 27 | 47 |
+| **Phase** | 0 + 1a (Recruit) | 1b-1c (Deploy) | 2a (Build Platform) | 2b-2c (Launch) | - |
+| **New Customers** | 0 | 5 | 5 | 20 | 30 |
 | **Churned** | 0 | 0 | 1 | 2 | 3 |
-| **Ending Customers** | 3 | 10 | 19 | 44 | 44 |
-| **MRR** | $3K | $10K | $15K | $25K | $25K |
-| **ARR (end)** | $36K | $120K | $180K | $300K | $300K |
+| **Ending Customers** | 0 | 5 | 9 | 27 | 27 |
+| **MRR** | $0 | $2.5K | $4.5K | $13.5K | $13.5K |
+| **ARR (end)** | $0 | $30K | $54K | $162K | $162K |
 
 **Key Assumptions:**
-- Q1: 3 design partners at $1,000/month average (manual deployments)
-- Q2: Expand to 10 design partners at $1,000/month average
-- Q3: Launch self-serve platform, add 10 customers at $500/month average
-- Q4: Scale to 44 total customers at $568/month average
-- Average ACV at year end: $6,800
+- Q1: Recruiting + free pilots (no revenue during 8-week pilot)
+- Q2: 5 design partners convert at $500/month = $2,500 MRR
+- Q3: Add 5 more customers, 1 churns, mix of $500/mo and $299-499/mo platform tiers
+- Q4: Self-serve launch, 20 new customers at $450/month average
+- Average ACV at year end: $6,000
 
 ---
 
@@ -751,7 +754,7 @@ customer-workspace/
 - Design partner revenue ($3K-$15K/month by June)
 
 **Uses:**
-- API costs (GPT-4, infrastructure): $500-1,000/month
+- API costs (Claude/Anthropic, infrastructure): $500-1,000/month
 - Basic tooling (Slack, GitHub, hosting): $200/month
 - Living expenses (if consulting revenue insufficient): Variable
 
@@ -1006,6 +1009,7 @@ This strategy document consolidates information from the following source docume
 | Version | Date | Changes |
 |---------|------|---------|
 | 1.0 | 2026-02-08 | Initial consolidation of 8 planning documents into unified strategy |
+| 1.1 | 2026-02-08 | Fixed contradictions: consistent pricing ($500/mo), target customer (20-100 SMB for Phase 1), revenue projections. Replaced Intercom/Zendesk competitive analysis with actual competitors (Lindy.ai, Relevance AI, Dust.tt, n8n, Make). Archived redundant source docs to archive/. |
 
 ---
 
