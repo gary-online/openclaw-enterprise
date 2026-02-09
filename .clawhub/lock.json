@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "skills": {
+    "playwright-scraper-skill": {
+      "version": "1.2.0",
+      "installedAt": 1770613483379
+    },
+    "openclaw-doctor-pro": {
+      "version": "1.1.0",
+      "installedAt": 1770613487616
+    },
+    "windows-remote": {
+      "version": "1.0.0",
+      "installedAt": 1770613489281
+    },
+    "tavily-search-pro": {
+      "version": "1.0.0",
+      "installedAt": 1770613494016
+    },
+    "task-runner": {
+      "version": "1.0.1",
+      "installedAt": 1770613495281
+    },
+    "coordinate-meeting": {
+      "version": "1.0.1",
+      "installedAt": 1770613496509
+    }
+  }
+}
