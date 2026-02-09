@@ -478,8 +478,11 @@ cat > /home/openclaw/.openclaw/credentials/.env.template <<'ENVTEMPLATE'
 # Copy this to .env and fill in your API keys
 # IMPORTANT: Never commit this file to version control
 
-# Required: Claude API key
-ANTHROPIC_API_KEY=<your-anthropic-api-key>
+# Required: LLM API key (choose ONE provider)
+# Option A — OpenRouter (recommended, access to multiple models):
+OPENROUTER_API_KEY=<your-openrouter-api-key>
+# Option B — Anthropic (direct Claude access):
+# ANTHROPIC_API_KEY=<your-anthropic-api-key>
 
 # Optional: Email configuration
 EMAIL_IMAP_SERVER=imap.gmail.com
@@ -550,7 +553,7 @@ NEXT STEPS
    - SSH to the VM
    - Copy template: cp ~/.openclaw/credentials/.env.template ~/.openclaw/credentials/.env
    - Edit: nano ~/.openclaw/credentials/.env
-   - Add your Claude API key (required)
+   - Add your LLM API key (OpenRouter or Anthropic — required)
    - Add other credentials as needed
 
 3. Start OpenClaw:

@@ -9,7 +9,7 @@
 **Status:** Initial configuration
 
 ### Setup Checklist
-- [ ] Claude API configured (required)
+- [ ] LLM API configured (OpenRouter or Anthropic — required)
 - [ ] Email integration configured
 - [ ] Chat integration (Slack/Teams) configured
 - [ ] Additional tools configured as needed
@@ -18,18 +18,35 @@
 
 ## Required Tools
 
-### Claude API
+### LLM API (OpenRouter or Anthropic)
 **Status:** [STATUS]
 **Purpose:** Core AI language model for all intelligent operations
 
-**Configuration:**
+**Option A — OpenRouter (recommended):**
+```
+Location: /credentials/.env
+Variable: OPENROUTER_API_KEY
+```
+
+How to get API key:
+1. Sign up at https://openrouter.ai
+2. Go to Keys section
+3. Generate new key
+4. Add to .env file
+
+Setup via CLI:
+```bash
+openclaw onboard --auth-choice apiKey --token-provider openrouter --token "$YOUR_OPENROUTER_KEY"
+```
+
+**Option B — Anthropic (direct):**
 ```
 Location: /credentials/.env
 Variable: ANTHROPIC_API_KEY
 Format: sk-ant-xxxxx
 ```
 
-**How to get API key:**
+How to get API key:
 1. Sign up at https://console.anthropic.com
 2. Navigate to API Keys section
 3. Generate new key
@@ -447,7 +464,7 @@ If you have a proprietary API or tool not listed here, we can build a custom int
 
 ### Cost Tracking
 Each tool has associated costs:
-- Claude API: Variable (see Anthropic console)
+- LLM API: Variable (see provider dashboard — OpenRouter or Anthropic)
 - Email: Free (usually included in email hosting)
 - Slack: Free (bot usage doesn't count toward user limits)
 - Google Sheets: Free (within quotas)
@@ -493,10 +510,10 @@ Review monthly to track patterns and optimize usage.
 - Check API is enabled in Google Cloud Console
 - Confirm JSON key file is valid
 
-**Claude API errors:**
-- Check API key is valid
+**LLM API errors:**
+- Check API key is valid (OpenRouter or Anthropic)
 - Verify you're within rate limits
-- Check account status in Anthropic console
+- Check account status in your provider's dashboard
 
 ### Getting Help
 If you can't resolve an issue:

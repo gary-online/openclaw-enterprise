@@ -25,7 +25,7 @@ git checkout phase-0-complete
 - Access to debian host at <TAILSCALE-IP-DEBIAN> (or your KVM host)
 - Tailscale account credentials
 - GitHub access (gary-online/openclaw-enterprise)
-- Anthropic API key
+- LLM API key (OpenRouter or Anthropic)
 
 ### Step 1: Create VM
 
@@ -88,7 +88,11 @@ nano ~/.openclaw/credentials/.env
 
 Add:
 ```bash
-ANTHROPIC_API_KEY=your-key-here
+# Choose ONE provider:
+# Option A — OpenRouter (recommended):
+OPENROUTER_API_KEY=your-openrouter-key-here
+# Option B — Anthropic (direct):
+# ANTHROPIC_API_KEY=your-anthropic-key-here
 ```
 
 Save and secure:
@@ -187,7 +191,11 @@ From laptop:
 
 **~/.openclaw/credentials/.env**
 ```bash
-ANTHROPIC_API_KEY=<your-anthropic-api-key>
+# Choose ONE provider:
+# Option A — OpenRouter (recommended):
+OPENROUTER_API_KEY=<your-openrouter-api-key>
+# Option B — Anthropic (direct):
+# ANTHROPIC_API_KEY=<your-anthropic-api-key>
 ```
 
 **~/.openclaw/workspace/** (git clone)
@@ -217,7 +225,7 @@ After restoration, verify:
 - [ ] Can SSH to VM via Tailscale: `ssh gary@<TAILSCALE-IP>`
 - [ ] Gateway service running: `systemctl --user status openclaw-gateway`
 - [ ] Workspace cloned: `ls ~/.openclaw/workspace/README.md`
-- [ ] Credentials set: `grep ANTHROPIC_API_KEY ~/.openclaw/credentials/.env`
+- [ ] Credentials set: `grep -E '(OPENROUTER|ANTHROPIC)_API_KEY' ~/.openclaw/credentials/.env`
 - [ ] SSH tunnel works: `openclaw-tunnel` (from laptop)
 - [ ] Web UI accessible: `http://localhost:18789/`
 - [ ] OpenClaw responds: Send test message

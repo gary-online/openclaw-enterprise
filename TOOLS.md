@@ -27,7 +27,7 @@ This is Atomik's cheat sheet for Gary's infrastructure and tool configuration.
 
 ## APIs Configured
 
-- **Anthropic (Claude)** — AI model API, key in `~/.openclaw/credentials/.env`
+- **LLM API (OpenRouter or Anthropic)** — AI model API, key in `~/.openclaw/credentials/.env`
 - **Brave Search** — Web search API, key in `~/.openclaw/credentials/.env`
 
 ## Web UI

@@ -26,7 +26,7 @@ After setup, you'll access OpenClaw gateway from laptop/desktop via Tailscale.
 - ✅ Physical or SSH access to debian host (<TAILSCALE-IP-DEBIAN>)
 - ✅ Tailscale account (gary-online@)
 - ✅ GitHub access to gary-online/openclaw-enterprise
-- ✅ Anthropic API key for Claude
+- ✅ LLM API key (OpenRouter or Anthropic)
 
 ### Required Knowledge
 - Basic Linux command line
@@ -362,8 +362,11 @@ nano .env
 
 Add the following (replace with real keys):
 ```bash
-# Required: Claude API key
-ANTHROPIC_API_KEY=<your-anthropic-api-key>
+# Required: LLM API key (choose ONE provider)
+# Option A — OpenRouter (recommended, access to multiple models):
+OPENROUTER_API_KEY=<your-openrouter-api-key>
+# Option B — Anthropic (direct Claude access):
+# ANTHROPIC_API_KEY=<your-anthropic-api-key>
 
 # Optional: Brave Search API (for web search)
 BRAVE_API_KEY=<your-brave-api-key>
@@ -398,7 +401,7 @@ ls -la ~/.openclaw/credentials/.env
 
 ```bash
 # Verify API key is set (don't print the full file)
-grep ANTHROPIC_API_KEY ~/.openclaw/credentials/.env
+grep -E '(OPENROUTER_API_KEY|ANTHROPIC_API_KEY)' ~/.openclaw/credentials/.env
 ```
 
 ---
@@ -415,7 +418,7 @@ openclaw onboard --install-daemon
 
 This will:
 - Configure OpenClaw settings
-- Set up API keys (use your Anthropic API key from ~/.openclaw/credentials/.env)
+- Set up API keys (use your OpenRouter or Anthropic API key from ~/.openclaw/credentials/.env)
 - Install the OpenClaw daemon service
 - Create configuration files
 
@@ -541,7 +544,7 @@ Run through this checklist to ensure everything works:
 | **3. SSH from Laptop** | `ssh gary@100.70.XXX.XXX` | Connects without password | ☐ |
 | **4. Atomik Bot Running** | `openclaw gateway status` (on VM) | OpenClaw service running | ☐ |
 | **5. Workspace Cloned** | `ls ~/.openclaw/workspace` (on VM) | Shows git repo files | ☐ |
-| **6. Credentials Set** | `grep ANTHROPIC_API_KEY ~/.openclaw/credentials/.env` | Shows API key is present | ☐ |
+| **6. Credentials Set** | `grep -E '(OPENROUTER\|ANTHROPIC)_API_KEY' ~/.openclaw/credentials/.env` | Shows API key is present | ☐ |
 | **7. Logs Directory** | `ls ~/.openclaw/logs` (on VM) | Directory exists | ☐ |
 | **8. Service Logs** | `journalctl -u openclaw` | No error messages | ☐ |
 | **9. TUI Access** | `openclaw` | Atomik Bot interface loads | ☐ |
@@ -665,7 +668,7 @@ openclaw gateway status
    ```
 
 2. Common issues:
-   - **Missing API key:** Check `.env` has `ANTHROPIC_API_KEY`
+   - **Missing API key:** Check `.env` has `OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY`
    - **Volume mount issues:** Verify paths exist:
      ```bash
      ls ~/.openclaw/workspace

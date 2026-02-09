@@ -43,7 +43,7 @@ This roadmap outlines a realistic, customer-driven path to launch Atomik Bot. In
 #### 2. OpenClaw Installation
 - [ ] Clone OpenClaw repository
 - [ ] Configure `openclaw.json` with your credentials:
-  - Anthropic API key
+  - LLM API key (OpenRouter or Anthropic)
   - Brave Search API key
   - Any other service keys
 - [ ] Start services: `openclaw gateway start`
@@ -490,11 +490,11 @@ spec:
             secretKeyRef:
               name: openclaw-secrets
               key: database-url
-        - name: ANTHROPIC_API_KEY
+        - name: LLM_API_KEY
           valueFrom:
             secretKeyRef:
               name: openclaw-secrets
-              key: anthropic-api-key
+              key: llm-api-key
         resources:
           requests:
             memory: "2Gi"
