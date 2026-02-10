@@ -192,6 +192,32 @@ export function uploadString(sftpClient, content, remotePath, options = {}) {
 }
 
 /**
+ * Download a remote file as a UTF-8 string via SFTP.
+ *
+ * @param {import('ssh2').SFTPWrapper} sftpClient - SFTP session
+ * @param {string} remotePath - Absolute remote file path
+ * @returns {Promise<string>} File content as a string
+ */
+export function downloadString(sftpClient, remotePath) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    const readStream = sftpClient.createReadStream(remotePath, { encoding: 'utf8' });
+
+    readStream.on('data', (chunk) => {
+      chunks.push(chunk);
+    });
+
+    readStream.on('end', () => {
+      resolve(chunks.join(''));
+    });
+
+    readStream.on('error', (err) => {
+      reject(new Error(`SFTP download failed (${remotePath}): ${err.message}`));
+    });
+  });
+}
+
+/**
  * Recursively upload a local directory to a remote path via SFTP.
  * Creates remote directories as needed.
  *

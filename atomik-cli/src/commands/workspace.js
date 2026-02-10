@@ -4,7 +4,7 @@
  * Subcommands:
  *   lint [path]       — Validate workspace files against lint rules
  *   list-templates    — Show available workspace templates
- *   sync <customer>   — Sync workspace to customer VM (Phase B stub)
+ *   sync <customer>   — Sync workspace to customer VM
  */
 
 import path from 'node:path';
@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import chalk from 'chalk';
 import { lintWorkspace } from '../lib/workspace/lint.js';
 import { listTemplates } from '../lib/workspace/templates.js';
+import { syncWorkspace } from '../lib/workspace/sync.js';
 import { log } from '../utils/logger.js';
 import { logAudit } from '../utils/audit.js';
 
@@ -41,13 +42,15 @@ export function registerWorkspaceCommand(program) {
       await runListTemplates();
     });
 
-  // --- sync subcommand (Phase B stub) ---
+  // --- sync subcommand ---
   workspace
     .command('sync')
     .argument('<customer>', 'Customer name to sync workspace to')
-    .description('Sync workspace to a customer VM (available in Phase B)')
-    .action(async (customer) => {
-      runSyncStub(customer);
+    .option('-w, --workspace <path>', 'Path to local workspace directory', '.')
+    .option('--dry-run', 'Show diff without pushing changes')
+    .description('Sync workspace files to a customer VM')
+    .action(async (customer, options) => {
+      await runSync(customer, options);
     });
 }
 
@@ -164,20 +167,26 @@ async function runListTemplates() {
 }
 
 /**
- * Stub for workspace sync (Phase B).
+ * Sync workspace files to a customer VM using the Safe Sync Protocol.
  */
-function runSyncStub(customer) {
+async function runSync(customer, options) {
+  const workspacePath = path.resolve(options.workspace || '.');
+
   log.header('Workspace Sync');
-  log.info(
-    `Workspace sync will be available in Phase B. Use ${chalk.cyan('atomik workspace lint')} to validate your workspace first.`
-  );
+  log.info(`Customer: ${chalk.cyan(customer)}`);
+  log.info(`Workspace: ${workspacePath}`);
+  if (options.dryRun) {
+    log.info(chalk.yellow('Mode: dry run (no changes will be pushed)'));
+  }
   log.blank();
-  log.info('Phase B will include:');
-  log.info('  - Pre-sync lint validation');
-  log.info('  - Remote backup before overwrite');
-  log.info('  - Diff preview and confirmation');
-  log.info('  - Post-sync checksum verification');
-  log.info('  - Full audit trail');
+
+  try {
+    await syncWorkspace(customer, workspacePath, { dryRun: options.dryRun });
+  } catch (err) {
+    log.error(err.message);
+    logAudit('workspace-sync', customer, `Failed: ${err.message}`, 'failure');
+    process.exitCode = 1;
+  }
 }
 
 /**
