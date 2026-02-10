@@ -2,8 +2,8 @@
  * ssh.js — SSH connection wrapper using ssh2
  *
  * Provides a simple interface for connecting to customer VMs,
- * executing commands, and closing connections. Used by health checks
- * and workspace sync operations.
+ * executing commands, transferring files via SFTP, and closing
+ * connections. Used by health checks, deployments, and workspace sync.
  *
  * Security: Private key paths are read at connection time.
  * Keys are never logged or exposed in error messages.
@@ -11,6 +11,7 @@
 
 import { Client } from 'ssh2';
 import fs from 'node:fs';
+import path from 'node:path';
 
 /** Default connection timeout in milliseconds */
 const CONNECTION_TIMEOUT = 30_000;
@@ -116,4 +117,123 @@ export function disconnect(conn) {
       // Ignore errors during disconnect — connection may already be closed
     }
   }
+}
+
+/**
+ * Open an SFTP session on an established SSH connection.
+ *
+ * @param {Client} conn - Connected SSH client
+ * @returns {Promise<import('ssh2').SFTPWrapper>} SFTP client
+ */
+export function sftp(conn) {
+  return new Promise((resolve, reject) => {
+    conn.sftp((err, sftpClient) => {
+      if (err) {
+        reject(new Error(`Failed to open SFTP session: ${err.message}`));
+        return;
+      }
+      resolve(sftpClient);
+    });
+  });
+}
+
+/**
+ * Upload a local file to a remote path via SFTP.
+ *
+ * @param {import('ssh2').SFTPWrapper} sftpClient - SFTP session
+ * @param {string} localPath - Absolute path to local file
+ * @param {string} remotePath - Absolute remote destination path
+ * @param {Object} [options]
+ * @param {number} [options.mode=0o644] - Remote file permissions
+ * @returns {Promise<void>}
+ */
+export function upload(sftpClient, localPath, remotePath, options = {}) {
+  const mode = options.mode || 0o644;
+
+  return new Promise((resolve, reject) => {
+    const readStream = fs.createReadStream(localPath);
+    const writeStream = sftpClient.createWriteStream(remotePath, { mode });
+
+    writeStream.on('close', () => resolve());
+    writeStream.on('error', (err) =>
+      reject(new Error(`SFTP upload failed (${remotePath}): ${err.message}`))
+    );
+    readStream.on('error', (err) =>
+      reject(new Error(`Cannot read local file (${localPath}): ${err.message}`))
+    );
+
+    readStream.pipe(writeStream);
+  });
+}
+
+/**
+ * Upload a string as a file to a remote path via SFTP.
+ *
+ * @param {import('ssh2').SFTPWrapper} sftpClient - SFTP session
+ * @param {string} content - File content to write
+ * @param {string} remotePath - Absolute remote destination path
+ * @param {Object} [options]
+ * @param {number} [options.mode=0o644] - Remote file permissions
+ * @returns {Promise<void>}
+ */
+export function uploadString(sftpClient, content, remotePath, options = {}) {
+  const mode = options.mode || 0o644;
+
+  return new Promise((resolve, reject) => {
+    const writeStream = sftpClient.createWriteStream(remotePath, { mode });
+
+    writeStream.on('close', () => resolve());
+    writeStream.on('error', (err) =>
+      reject(new Error(`SFTP upload failed (${remotePath}): ${err.message}`))
+    );
+
+    writeStream.end(content);
+  });
+}
+
+/**
+ * Recursively upload a local directory to a remote path via SFTP.
+ * Creates remote directories as needed.
+ *
+ * @param {import('ssh2').SFTPWrapper} sftpClient - SFTP session
+ * @param {string} localDir - Absolute path to local directory
+ * @param {string} remoteDir - Absolute remote directory path
+ * @returns {Promise<void>}
+ */
+export async function uploadDir(sftpClient, localDir, remoteDir) {
+  // Ensure remote directory exists
+  await sftpMkdir(sftpClient, remoteDir);
+
+  const entries = fs.readdirSync(localDir, { withFileTypes: true });
+
+  for (const entry of entries) {
+    const localPath = path.join(localDir, entry.name);
+    const remotePath = `${remoteDir}/${entry.name}`;
+
+    if (entry.isDirectory()) {
+      await uploadDir(sftpClient, localPath, remotePath);
+    } else if (entry.isFile()) {
+      await upload(sftpClient, localPath, remotePath);
+    }
+  }
+}
+
+/**
+ * Create a remote directory via SFTP, ignoring "already exists" errors.
+ *
+ * @param {import('ssh2').SFTPWrapper} sftpClient - SFTP session
+ * @param {string} remotePath - Remote directory path to create
+ * @returns {Promise<void>}
+ */
+function sftpMkdir(sftpClient, remotePath) {
+  return new Promise((resolve, reject) => {
+    sftpClient.mkdir(remotePath, (err) => {
+      if (err && err.code !== 4) {
+        // code 4 = SFTP_FAILURE, usually means directory already exists
+        reject(new Error(`Failed to create remote directory '${remotePath}': ${err.message}`));
+        return;
+      }
+      resolve();
+    });
+  });
 }

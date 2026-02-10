@@ -13,6 +13,7 @@ import { Command } from 'commander';
 import { registerInitCommand } from '../src/commands/init.js';
 import { registerHealthCommand } from '../src/commands/health.js';
 import { registerWorkspaceCommand } from '../src/commands/workspace.js';
+import { registerDeployCommand } from '../src/commands/deploy.js';
 
 const program = new Command();
 
@@ -25,5 +26,6 @@ program
 registerInitCommand(program);
 registerHealthCommand(program);
 registerWorkspaceCommand(program);
+registerDeployCommand(program);
 
 program.parse(process.argv);
