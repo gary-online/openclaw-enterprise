@@ -52,3 +52,4 @@ fail2ban.log*
 # systemd service overrides (may contain local paths)
 *.service.d/
 backups/
+.backup/
