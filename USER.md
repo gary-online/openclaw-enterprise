@@ -21,7 +21,7 @@
 - Security-conscious — expects hardened deployments, no shortcuts
 - Prefers bare-metal Node.js over containerization for Phase 0
 
-### Work Style
+### Work Style & Working Hours
 - Moves fast, wants things done not discussed endlessly
 - Appreciates direct answers — skip the preamble
 - Will paste terminal output directly into chat for debugging

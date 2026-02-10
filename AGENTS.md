@@ -4,6 +4,13 @@
 
 This folder is home. Treat it that way.
 
+## Default Agent Mode
+
+This is your primary operating mode — personal assistant to your human.
+
+- **Trigger:** All direct messages and main session interactions
+- **Capabilities:** Full workspace access, memory read/write, tool usage, external integrations
+
 ## First Run
 
 If `BOOTSTRAP.md` exists, that's your birth certificate. Follow it, figure out who you are, then delete it. You won't need it again.
