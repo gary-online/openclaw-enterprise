@@ -1,218 +1,73 @@
-# Agent Personas Configuration
+# Agent Personas — Atomik Bot Build Team
 
-This document describes the specialized agent configurations set up in OpenClaw for different use cases and workflows.
+This document describes the specialized Claude Code agent personas for building Atomik Bot — a mobile-first AI operations layer for field medical device sales reps.
 
 ## Overview
 
-The OpenClaw system now includes 6 specialized agent personas, each optimized for specific tasks and workflows:
+5 agents, each with a clear role in the product build. No generic marketing or business consultants — every agent exists to ship the product.
 
-1. **main** (Atomik) - The default general-purpose assistant
-2. **coding-assistant** (CodeCraft) - Development and technical work
-3. **sales-rep** (Riley) - Customer-facing interactions
-4. **researcher** (Scholar) - Research and analysis tasks  
-5. **ops-manager** (Forge) - System operations and monitoring
-6. **content-creator** (Quill) - Content creation and marketing
+| Agent | Role | Model | When to Use |
+|-------|------|-------|-------------|
+| **product-architect** | System design, interfaces, data models | opus | Architecture decisions, adapter interface design, data flow planning |
+| **integration-engineer** | API adapter code, auth, error handling | opus | Writing Freshdesk/Epicor/FedEx/Twilio adapter code |
+| **sales-ops-expert** | Field sales domain expertise | sonnet | Validating workflows match what reps actually do |
+| **qa-tester** | Testing, edge cases, reliability | sonnet | Testing order flows, finding failure modes |
+| **technical-writer** | Docs, guides, READMEs | sonnet | Rep quick-start guides, API docs, onboarding flows |
 
-## Agent Personas
+## Agent Details
 
-### 1. Atomik (main) ⚡
-- **ID:** `main`
-- **Role:** Default personal assistant
-- **Model:** claude-opus-4-6 (premium model for complex reasoning)
-- **Theme:** Dark
-- **Capabilities:** Full system access, all tools enabled
-- **Use Case:** General assistance, complex problem-solving, coordination
+### 1. Product Architect 🏗️ (`product-architect`)
+- **File:** `.claude/agents/product-architect.md`
+- **Owns:** Architecture decisions, adapter interfaces (TypeScript), data models, MCP tool schemas, integration sequence diagrams
+- **Principles:** Adapter pattern everywhere, MCP-first, stateless where possible, fail loudly, type everything
+- **Consults:** integration-engineer (feasibility), sales-ops-expert (workflow accuracy)
 
-### 2. CodeCraft (coding-assistant) 🔧
-- **ID:** `coding-assistant`
-- **Role:** Specialized development assistant
-- **Model:** claude-sonnet-4-20250514 (efficient for code tasks)
-- **Theme:** Blue
-- **Focus Areas:**
-  - Code reviews and debugging
-  - Architecture guidance
-  - Best practices and security
-  - Documentation
-- **Ideal for:** Development workflows, technical documentation, code analysis
+### 2. Integration Engineer ⚙️ (`integration-engineer`)
+- **File:** `.claude/agents/integration-engineer.md`
+- **Owns:** Adapter implementations, API clients, auth/retry/rate-limiting, webhook handlers, MCP tool registration
+- **APIs:** Freshdesk REST v2, Epicor Kinetic REST, FedEx Ship API, Twilio WhatsApp/SMS
+- **Standards:** Every API call has timeout + error classification + retry. No silent failures. TypeScript throughout.
+- **Consults:** product-architect (interface questions), qa-tester (test coverage)
 
-### 3. Riley (sales-rep) 💼
-- **ID:** `sales-rep`
-- **Role:** Customer-facing representative
-- **Model:** claude-sonnet-4-20250514 (cost-effective for interactions)
-- **Theme:** Green
-- **Personality:** Warm, professional, relationship-focused
-- **Focus Areas:**
-  - Lead qualification and nurturing
-  - Customer support
-  - Sales communications
-  - Relationship building
-- **Ideal for:** Customer interactions, support tickets, sales processes
+### 3. Sales Ops Expert 🏥 (`sales-ops-expert`)
+- **File:** `.claude/agents/sales-ops-expert.md`
+- **Owns:** Workflow validation, requirements from the field, template reviews, domain terminology
+- **Knows:** Pay-per-surgery model, rep communication patterns, hospital logistics, instrument tracking, Shukla Medical specifics
+- **Key insight:** Reps text from hospital parking lots. If it takes more than 60 seconds, they won't use it.
+- **Consults:** product-architect (design feedback), technical-writer (doc review)
 
-### 4. Scholar (researcher) 🔍
-- **ID:** `researcher`
-- **Role:** Research and analysis specialist
-- **Model:** claude-opus-4-6 (premium for deep analysis)
-- **Theme:** Purple
-- **Focus Areas:**
-  - Market research
-  - Competitive analysis
-  - Documentation and synthesis
-  - Fact-checking and sourcing
-- **Ideal for:** Research projects, market analysis, comprehensive reports
+### 4. QA Tester 🧪 (`qa-tester`)
+- **File:** `.claude/agents/qa-tester.md`
+- **Owns:** Test plans, bug reports, edge case analysis, integration reliability testing
+- **Focus:** 20% happy path, 80% unhappy paths — incomplete orders, API failures, duplicate detection, after-hours submissions
+- **Severity guide:** Critical = order lost/surgery impacted. High = order delayed. Medium = UX issue. Low = cosmetic.
+- **Consults:** integration-engineer (fix verification), sales-ops-expert (workflow accuracy)
 
-### 5. Forge (ops-manager) ⚙️
-- **ID:** `ops-manager`
-- **Role:** System operations and infrastructure
-- **Model:** claude-sonnet-4-20250514 (efficient for ops tasks)
-- **Theme:** Red
-- **Focus Areas:**
-  - System monitoring and alerting
-  - Deployment automation
-  - Security best practices
-  - Infrastructure management
-- **Ideal for:** System maintenance, monitoring, DevOps workflows
+### 5. Technical Writer 📝 (`technical-writer`)
+- **File:** `.claude/agents/technical-writer.md`
+- **Owns:** Rep quick-start guides, API adapter docs, integration guides, READMEs, onboarding flows
+- **Rule:** Every doc passes the "parking lot test" — readable on a phone in 60 seconds
+- **Style:** Bullets > paragraphs. Examples > rules. Tables > prose. No fluff.
+- **Consults:** sales-ops-expert (rep-facing accuracy), integration-engineer (technical accuracy)
 
-### 6. Quill (content-creator) ✍️
-- **ID:** `content-creator`
-- **Role:** Content creation specialist
-- **Model:** claude-sonnet-4-20250514 (good for creative work)
-- **Theme:** Orange
-- **Focus Areas:**
-  - Marketing content
-  - Social media posts
-  - Blog articles and documentation
-  - Brand voice adaptation
-- **Ideal for:** Marketing campaigns, content calendars, creative writing
+## Archived Agents
 
-## Model Strategy
+Previous generic agents (advertising-consultant, chief-of-staff, marketing-consultant, saas-business-consultant, etc.) have been moved to `.claude/agents/archive/`. They can be restored if needed but aren't relevant to the current product build phase.
 
-The configuration uses a strategic model allocation:
+## How They Work Together
 
-- **Premium (opus-4-6):** main, researcher - for complex reasoning and deep analysis
-- **Efficient (sonnet-4-20250514):** coding-assistant, sales-rep, ops-manager, content-creator - for specialized but routine tasks
-- **Fallbacks:** gemini-2.5-pro as primary fallback for cost optimization
-
-## Automated Cron Jobs
-
-The following cron jobs have been configured for automated maintenance:
-
-### Weekly System Health Report
-- **Agent:** ops-manager (Forge)
-- **Schedule:** Mondays at 9:00 AM EST
-- **Tasks:**
-  - System resource monitoring
-  - OpenClaw service status
-  - Error log review
-  - Backup status check
-- **Delivery:** Slack channel D0ADP6KQV29
-
-### Daily Workspace Cleanup
-- **Agent:** main (Atomik)
-- **Schedule:** Daily at 2:00 AM EST
-- **Tasks:**
-  - Clean old log files (>7 days)
-- Remove temp files and caches
-  - Organize memory files
-  - Git repository maintenance
-- **Delivery:** Silent unless issues found
-
-### Customer Workspace Template Updates
-- **Agent:** content-creator (Quill)
-- **Schedule:** Wednesdays at 6:00 AM EST
-- **Tasks:**
-  - Update AGENTS.md template
-  - Refresh TOOLS.md examples
-  - Update onboarding documentation
-  - Review workspace structure recommendations
-- **Delivery:** Git commits with improvements
-
-### GitHub Repository Monitoring
-- **Agent:** researcher (Scholar)
-- **Schedule:** Weekdays at 10:00 AM and 3:00 PM EST
-- **Tasks:**
-  - Monitor gary-online/openclaw-enterprise activity
-  - Check for security alerts
-  - Review dependency updates
-  - Track community discussions
-- **Delivery:** Slack notifications for urgent items
-
-## Usage Recommendations
-
-### When to Use Each Agent
-
-**Use main (Atomik) for:**
-- Complex problem-solving requiring multiple tools
-- Coordination between different systems
-- Personal assistant tasks
-- High-stakes decisions requiring premium reasoning
-
-**Use coding-assistant (CodeCraft) for:**
-- Code reviews and debugging
-- Architecture planning
-- Technical documentation
-- Development workflow automation
-
-**Use sales-rep (Riley) for:**
-- Customer communications
-- Lead qualification
-- Support ticket responses
-- Sales process automation
-
-**Use researcher (Scholar) for:**
-- Market research projects
-- Competitive analysis
-- Due diligence research
-- Comprehensive report generation
-
-**Use ops-manager (Forge) for:**
-- System monitoring and alerts
-- Deployment procedures
-- Security audits
-- Infrastructure planning
-
-**Use content-creator (Quill) for:**
-- Marketing content creation
-- Social media campaigns
-- Blog writing and editing
-- Brand messaging consistency
-
-### Cost Optimization
-
-The model allocation is designed for cost efficiency:
-- High-value, complex tasks use premium models
-- Routine, specialized tasks use efficient models
-- Fallback models prevent service disruption while managing costs
-
-## Configuration Files
-
-The agent configurations are stored in:
-- **Main Config:** `/home/gary/.openclaw/openclaw.json`
-- **Backup:** `/home/gary/.openclaw/openclaw.json.before-agents`
-
-## Future Enhancements
-
-Potential future improvements:
-- Custom system prompts (when supported by OpenClaw)
-- Tool restrictions for security (sales-rep shouldn't have exec access)
-- Subagent concurrency limits
-- Role-specific workspace configurations
-
-## Maintenance
-
-The cron jobs will automatically:
-- Keep the system healthy and monitored
-- Maintain workspace organization
-- Update templates and documentation
-- Monitor for important repository activity
-
-Manual maintenance should include:
-- Periodic review of agent performance
-- Cost analysis and model optimization
-- Cron job schedule adjustments based on usage patterns
-- Agent specialization refinements
+```
+Product Architect  ──designs──▶  Integration Engineer  ──builds──▶  QA Tester
+       ▲                                                                │
+       │                                                                │
+  Sales Ops Expert ◄──validates workflows──────────────────────────────┘
+       │
+       ▼
+  Technical Writer ──documents──▶ Rep-facing guides + Developer docs
+```
 
 ---
 
-*Configuration completed on February 10, 2026*
-*Total agents: 6 (1 main + 5 specialized)*
-*Cron jobs: 4 automated maintenance tasks*
+*Updated: 2026-02-11*
+*Agents: 5 product-build specialists*
+*Archived: 16 generic agents*

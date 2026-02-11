@@ -16,5 +16,17 @@
 - If new unread emails found, notify Gary with sender, subject, and a brief summary
 - If nothing new, skip silently
 
+## Product Build Check
+- Run `cd /home/gary/.openclaw/workspace && git log --oneline -5 2>/dev/null` to see recent commits
+- Check for uncommitted work: `git status --short 2>/dev/null`
+- If there are failing tests or stale branches, mention it to Gary
+- Only check 1-2x per day — don't nag
+
+## Freshdesk Ticket Queue (When Integrated)
+- Once Freshdesk API is configured, check for stuck/overdue tickets
+- Flag any ticket open >24h with no update
+- Flag any ticket assigned to Gary with a pending rep reply
+- **Status:** ⬜ Not yet active — skip until Freshdesk API is in TOOLS.md as configured
+
 ## Quiet Hours
 - Don't check between 23:00-08:00 ET (04:00-13:00 UTC) unless something looks urgent

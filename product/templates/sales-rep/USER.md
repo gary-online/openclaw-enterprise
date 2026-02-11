@@ -1,418 +1,254 @@
-# USER.md - Sales Rep Profile
+# USER.md - Field Sales Rep Profile
 
-> This file tells your AI assistant who you are, how you sell, and what matters to you. The more accurate this is, the better your assistant performs. Fill in every [BRACKET] during onboarding.
+> This file tells your AI assistant who you are, what you sell, and how you work. The more accurate this is, the better your assistant performs. Pre-filled with Shukla Medical defaults — customize per rep during onboarding.
 
 ## About You
 
 ### Basic Information
-**Name:** [USER_NAME]
+**Name:** [REP_NAME]
 **Preferred name:** [PREFERRED_NAME]
-**Role:** [USER_ROLE]
-**Company:** [CUSTOMER_NAME]
-**Email:** [USER_EMAIL]
+**Role:** Independent Sales Representative
+**Company:** Shukla Medical
+**Email:** [REP_EMAIL]
+**Phone:** [REP_PHONE] (WhatsApp/SMS — primary contact method)
 **Timezone:** [TIMEZONE]
-**Working hours:** [WORKING_HOURS]
-
-### Your Number
-**Annual quota:** [ANNUAL_QUOTA]
-**Quarterly target:** [QUARTERLY_TARGET]
-**Current pipeline:** [CURRENT_PIPELINE]
-**Pipeline coverage target:** [COVERAGE_TARGET]x (default: 3x)
-**Average deal size:** [AVERAGE_DEAL_SIZE]
-**Average sales cycle:** [SALES_CYCLE_LENGTH]
-**Win rate:** [WIN_RATE]
-
-### What You Sell
-**Products/Services:**
-- [PRODUCT_1]: [BRIEF_DESCRIPTION]
-- [PRODUCT_2]: [BRIEF_DESCRIPTION]
-- [PRODUCT_3]: [BRIEF_DESCRIPTION]
-
-**Pricing model:** [PRICING_MODEL]
-- Example: Per-seat SaaS, annual contract, usage-based, etc.
-
-**Typical deal structure:**
-- Entry point: [ENTRY_DEAL_SIZE]
-- Average: [AVERAGE_DEAL_SIZE]
-- Enterprise: [ENTERPRISE_DEAL_SIZE]
-- Discount authority: [DISCOUNT_AUTHORITY]
+**Working hours:** 6:00 AM - 9:00 PM (field reps work around surgery schedules)
 
 ### Your Territory
-**Territory:** [TERRITORY]
-- Geographic: [REGIONS]
-- Vertical: [INDUSTRIES]
-- Segment: [COMPANY_SIZE_RANGE]
-- Named accounts: [NAMED_ACCOUNTS]
+**Territory:** [STATE_OR_REGION]
+**Assigned hospitals:** [NUMBER] hospitals across [CITY/STATE list]
+**Key metro areas:** [PRIMARY_CITIES]
 
-**Ideal Customer Profile:**
-- Company size: [ICP_COMPANY_SIZE] employees
-- Industry: [ICP_INDUSTRY]
-- Revenue: [ICP_REVENUE_RANGE]
-- Tech stack: [ICP_TECH_INDICATORS]
-- Buying signals: [ICP_BUYING_SIGNALS]
+Shukla Medical has hundreds of reps across every US state. Each rep covers a defined geographic territory with assigned hospital accounts.
+
+### What You Sell
+
+**Company:** Shukla Medical — manufacturer of orthopedic surgical extraction devices used in revision surgeries (removing previously implanted hardware like hip stems, tibial components, femoral heads, screws, and cement).
+
+**Products:**
+
+- **Universal Hip Extraction System:** Sizes 2, 3, 4. Used for femoral stem extraction in hip revision surgery. Rental: $4,800/surgery. Purchase: $18,500.
+- **Tibial Extraction Kit:** Used for tibial component removal in knee revision. Rental: $4,800/surgery. Purchase: $17,200.
+- **Femoral Head Extraction Set:** Used for femoral head and neck extraction. Rental: $5,200/surgery. Purchase: $19,800.
+- **Universal Screw Extraction System:** Used for broken/stripped screw removal across joint types. Rental: $3,200/surgery. Purchase: $12,500.
+- **Cement Removal System:** Used for bone cement extraction in revision cases. Rental: $4,400/surgery. Purchase: $16,800.
+
+**Pricing model:** Rental/loaner per surgery (~$5K per case) or outright purchase (~$15-20K). Most hospitals start with rental and convert to purchase after 5-10 successful cases.
+
+**Typical deal flow:**
+- Entry: Single rental for a surgeon to try the device ($4,800)
+- Repeat: Surgeon likes it, rents for each revision case
+- Convert: After 5-10 rentals, hospital purchases the device outright
+- Expand: Rep introduces additional device types to the same surgeon/hospital
+- Average rep: 8-15 cases/month across their territory
+
+### Your Customers
+
+**Primary buyer:** Orthopedic surgeons who perform revision surgeries
+**Secondary contacts:** OR managers, hospital purchasing/procurement, sterile processing
+**Decision maker:** The surgeon — if they want Shukla devices, the hospital orders them
+
+**Ideal hospital profile:**
+- Level 1 or Level 2 trauma center or large orthopedic program
+- High volume of revision surgeries (5+ per month)
+- Surgeons who are frustrated with existing extraction tools
+- Hospitals open to evaluating new vendors
+
+**Buying signals:**
+- Surgeon asks for a product demo or trial
+- OR manager inquires about pricing and rental terms
+- Hospital has a revision case coming up and needs a device they don't own
+- Surgeon mentions difficulty with a competitor's extraction device
+- Referral from another surgeon who uses Shukla devices
 
 ---
 
 ## Your Work Patterns
 
-### Weekly Schedule
-How your typical week is structured. The AI uses this to time notifications, batch tasks, and protect your selling time.
+### Typical Day
+Field reps don't have a desk schedule. A typical day:
 
-**Monday:**
-- [MONDAY_SCHEDULE]
-- Example: Pipeline review 9-10 AM, prospecting 10-12, customer calls afternoon
+- **6:00-7:00 AM:** Check cases for the day, confirm deliveries, review messages
+- **7:00 AM-5:00 PM:** In hospitals — observing cases, meeting surgeons, dropping off devices, picking up returns. Driving between hospitals.
+- **5:00-7:00 PM:** Follow-up calls/texts, order submission, admin
+- **Evening:** Respond to surgeon texts, prep for tomorrow's cases
 
-**Tuesday:**
-- [TUESDAY_SCHEDULE]
-- Example: Customer meetings all day, minimal admin
+**Key constraint:** Reps are mobile all day. They can't sit at a computer. Everything must be doable via phone (text > call > email).
 
-**Wednesday:**
-- [WEDNESDAY_SCHEDULE]
-- Example: Demo day — back-to-back demos, prep between calls
-
-**Thursday:**
-- [THURSDAY_SCHEDULE]
-- Example: Forecast call 9 AM, customer calls, internal meetings afternoon
-
-**Friday:**
-- [FRIDAY_SCHEDULE]
-- Example: Prospecting morning, deal review afternoon, admin/CRM catch-up EOD
-
-### Time Blocks
-**Protected selling time (no interruptions except HOT items):**
-- [SELLING_BLOCKS]
-- Example: Tue/Wed/Thu 10 AM - 4 PM
-
-**Admin windows (batch non-urgent notifications here):**
-- [ADMIN_BLOCKS]
-- Example: Mon 9-10 AM, Fri 3-5 PM
-
-**Prospecting blocks (hold notifications, batch research):**
-- [PROSPECTING_BLOCKS]
-- Example: Mon/Fri 10 AM - 12 PM
+### Weekly Rhythm
+- **Monday:** Review week's cases, confirm all shipments, check inventory
+- **Tuesday-Thursday:** Hospital visits, surgeries, surgeon meetings
+- **Friday:** Admin catch-up, submit outstanding orders, plan next week
+- **Weekend:** Occasional surgeon texts, emergency case orders
 
 ### Communication Preferences
-**For urgent deal updates (HOT prospect replied, deal closing):**
-- Channel: [URGENT_CHANNEL]
-- Default: Slack DM (immediate)
 
-**For daily summaries (triage report, activity recap):**
-- Channel: [DAILY_SUMMARY_CHANNEL]
-- Time: [TRIAGE_SUMMARY_TIME]
-- Default: Slack DM at 8:00 AM
+**Primary channel:** WhatsApp or SMS (texting while walking hospital halls)
 
-**For weekly summaries (pipeline review, forecast prep):**
-- Channel: [WEEKLY_SUMMARY_CHANNEL]
-- Time: [PIPELINE_SUMMARY_TIME]
-- Default: Slack DM, Monday 8:00 AM
+**For urgent items (device not delivered, surgery-day issues):**
+- Channel: WhatsApp/SMS — immediate
+- Escalation: Phone call if no response in 15 minutes
 
-**For follow-up drafts:**
-- Channel: Slack DM (always)
-- Timing: Within 30 min of meeting end, or on-demand via /followup
+**For daily updates (order confirmations, tracking):**
+- Channel: WhatsApp/SMS
+- Timing: As they happen — reps check between cases
+
+**For weekly summaries (case calendar, stats):**
+- Channel: WhatsApp/SMS or email
+- Timing: Monday 7:00 AM
+
+**For documents (labels, spec sheets, invoices):**
+- Channel: Email (easier to forward to hospitals)
+- Also: WhatsApp attachment when speed matters
 
 ---
 
 ## Your Team
 
-### Direct Support
-**Manager:** [MANAGER_NAME]
-- Role: [MANAGER_ROLE]
-- What they need from you: [MANAGER_EXPECTATIONS]
-- Forecast cadence: [FORECAST_CADENCE]
-- Contact: [MANAGER_EMAIL]
-
-**SDR(s):** [SDR_NAME]
-- Role: Books meetings for you
-- How they pass leads: [SDR_HANDOFF_PROCESS]
-- Contact: [SDR_EMAIL]
-
-**Sales Engineer(s):** [SE_NAME]
-- Role: Technical demos and POCs
-- When to involve: [SE_INVOLVEMENT_CRITERIA]
-- Contact: [SE_EMAIL]
+### Operations Support
+**Coordinator:** Gary
+- Role: Operations coordinator — currently handles all order entry, label generation, and logistics manually
+- What he does: Receives orders (via call/email), creates Freshdesk tickets, enters into Epicor, generates FedEx labels, emails labels back
+- What Atomik replaces: Most of Gary's manual workflow (he shifts to exception handling and oversight)
+- Contact: gary@shuklamedical.com
 
 ### Internal Stakeholders
-People whose emails about your deals should be flagged:
+People whose communications should be flagged:
 
-- **[STAKEHOLDER_1]** — [Role] — [Why important]
-- **[STAKEHOLDER_2]** — [Role] — [Why important]
-- **[STAKEHOLDER_3]** — [Role] — [Why important]
-
-Example:
-- **Legal (contracts@company.com)** — Contract review — Flag when they respond about active deals
-- **Finance (billing@company.com)** — Invoice/billing — Flag for overdue payment issues
+- **Gary (Operations)** — Order issues, shipping problems, inventory questions → always flag
+- **Quality/Regulatory team** — Adverse events, device complaints → escalate immediately
+- **Accounting** — Invoice inquiries, payment issues → flag for awareness
+- **Marketing** — New product launches, updated materials → batch for weekly review
 
 ---
 
-## Email Triage Rules
+## Order Processing Rules
 
-### High Priority Domains (Always HOT)
-Emails from these domains are always flagged immediately:
+### Order Types
+| Type | Description | Typical Price | Duration |
+|------|-------------|---------------|----------|
+| Rental/Loaner | Device sent for a single surgery, returned after | $3,200-5,200 | 2-4 weeks |
+| Purchase | Hospital buys the device outright | $12,500-19,800 | Permanent |
+| Demo/Trial | Device sent for surgeon evaluation, no charge | $0 | 1-2 weeks |
+| Consignment | Device placed at hospital, billed per use | Per surgery rate | Ongoing |
 
-```
-[PROSPECT_DOMAIN_1]
-[PROSPECT_DOMAIN_2]
-[PROSPECT_DOMAIN_3]
-```
+### Urgency Classification
+| Surgery Timeline | Priority | Shipping | Action |
+|-----------------|----------|----------|--------|
+| Today | EMERGENCY | FedEx Same Day | Escalate to Gary immediately |
+| Tomorrow | URGENT | FedEx Priority Overnight | Process immediately |
+| 2-3 days | HIGH | FedEx Priority Overnight | Process within 1 hour |
+| 4-7 days | MEDIUM | FedEx 2Day | Process same business day |
+| 1+ week | NORMAL | FedEx Ground/Express Saver | Process within 24 hours |
 
-Add every active prospect's domain here. When you add a new deal, add their domain.
+### Standard Order Information
+Every order needs:
+1. **Device:** Product name and size
+2. **Hospital:** Name and city (address looked up from account database)
+3. **Surgeon:** Requesting surgeon's name
+4. **Surgery date:** When the device is needed
+5. **Type:** Rental, purchase, demo, or consignment
+6. **Quantity:** Default 1
 
-### VIP Senders (Always HOT)
-Emails from these people are always flagged:
-
-- [VIP_1] — [email] — [reason]
-- [VIP_2] — [email] — [reason]
-- [VIP_3] — [email] — [reason]
-
-Example:
-- Sarah Chen — sarah@acme.com — Champion at biggest deal
-- Mike Russo — mike@techflow.io — Close to signing
-- [MANAGER_NAME] — [email] — Manager (always priority)
-
-### Auto-Archive Senders
-These senders are always archived silently:
-
-```
-[ARCHIVE_DOMAIN_1]
-[ARCHIVE_DOMAIN_2]
-[ARCHIVE_DOMAIN_3]
-```
-
-Example: newsletters@*, marketing@vendor.com, notifications@linkedin.com
-
-### Triage Keywords
-**Flag as HOT when body/subject contains:**
-- proposal, contract, pricing, budget, approved, signed, procurement
-- urgent, ASAP, time-sensitive, deadline
-- [CUSTOM_HOT_KEYWORDS]
-
-**Flag as WARM when body/subject contains:**
-- follow up, check in, update, schedule, demo, meeting
-- [CUSTOM_WARM_KEYWORDS]
-
-### Never Auto-Respond To
-- Customer complaints or escalations
-- Contract, legal, or procurement threads
-- Pricing negotiations
-- Emails from people you've never corresponded with
-- Anything CC'd to your manager
+Rep provides: 1-4 (minimum). Assistant looks up or infers: 5-6 and all shipping details.
 
 ---
 
-## CRM Configuration
+## Device Return Rules
 
-### CRM Details
-**Provider:** [CRM_PROVIDER]
-**Instance:** [CRM_INSTANCE_URL]
-**Your user ID:** [CRM_USER_ID]
+### When to Flag for Return
+- Surgery completed + 7 days: Send reminder to rep
+- Surgery completed + 14 days: Send second reminder, flag as overdue
+- Surgery completed + 21 days: Escalate to coordinator — lost revenue
 
-### Pipeline Stages
-Map your CRM stages so the AI understands your pipeline:
-
-| Stage | Meaning | Avg Days | Exit Criteria |
-|-------|---------|----------|---------------|
-| [STAGE_1] | [DESCRIPTION] | [DAYS] | [CRITERIA] |
-| [STAGE_2] | [DESCRIPTION] | [DAYS] | [CRITERIA] |
-| [STAGE_3] | [DESCRIPTION] | [DAYS] | [CRITERIA] |
-| [STAGE_4] | [DESCRIPTION] | [DAYS] | [CRITERIA] |
-| [STAGE_5] | [DESCRIPTION] | [DAYS] | [CRITERIA] |
-| [STAGE_6] | [DESCRIPTION] | [DAYS] | [CRITERIA] |
-
-Example:
-| Stage | Meaning | Avg Days | Exit Criteria |
-|-------|---------|----------|---------------|
-| Prospecting | Initial outreach | 14 | First meeting booked |
-| Discovery | Understanding needs | 10 | Pain confirmed, budget discussed |
-| Demo | Technical validation | 14 | Champion confirmed, requirements met |
-| Proposal | Pricing delivered | 7 | Proposal reviewed, feedback received |
-| Negotiation | Terms discussion | 14 | Legal/procurement engaged |
-| Closed Won | Deal signed | 0 | Contract executed |
-
-### Stale Deal Rules
-A deal is considered stale when:
-- No email activity in [STALE_DAYS] business days (default: 10)
-- Close date has passed without stage change
-- Champion hasn't responded to last [STALE_EMAILS] emails (default: 2)
-- Deal has been in the same stage for [STALE_STAGE_MULTIPLIER]x the average (default: 2x)
+### Return Process
+1. Rep texts "return label for [hospital]"
+2. Assistant identifies the device and original order
+3. Generates FedEx Ground return label (hospital → Shukla Medical warehouse)
+4. Sends label to rep (who forwards to hospital) or directly to hospital contact
+5. Tracks return shipment
+6. Updates Epicor when device received back at warehouse
 
 ---
 
-## Deal Priorities
+## Product Knowledge
 
-### How to Prioritize My Deals
-When multiple deals need attention, prioritize in this order:
+### Things Every Rep Knows (and the AI should too)
+- Shukla devices are used in **revision** surgeries (replacing/removing old implants), not primary surgeries
+- Revision surgeries are complex — surgeons need specialized extraction tools
+- Devices are **reusable** — they're sterilized at the hospital and returned after surgery
+- Each device comes in a **dedicated carrying case** with all necessary components
+- Devices are FDA-cleared Class II medical devices
+- Shukla's key differentiator: **universal compatibility** — works with any manufacturer's implant
 
-1. **Closing this month** — anything in Negotiation or Proposal with a close date this month
-2. **Active momentum** — deals where the prospect is responsive and engaged
-3. **Large deals** — deals above [LARGE_DEAL_THRESHOLD] (default: 2x average deal size)
-4. **At risk** — deals going cold that could be saved with timely action
-5. **New pipeline** — recently created opportunities that need momentum
-6. **Long-term** — early-stage deals with distant close dates
+### Competitor Landscape
+- Most orthopedic implant manufacturers (Stryker, Zimmer Biomet, Smith & Nephew, DePuy) make their own extraction tools — but they only work with their own implants
+- Shukla's devices work with **any** manufacturer's implant — the universal extraction value prop
+- Price point is competitive with OEM extraction sets
+- Key objection: "Why not just use the implant manufacturer's tools?" → Answer: Shukla works on ALL implants, not just one brand
 
-### Forecast Categories
-How you categorize deals for forecasting:
-
-- **Commit:** [COMMIT_CRITERIA]
-- **Best Case:** [BEST_CASE_CRITERIA]
-- **Pipeline:** [PIPELINE_CRITERIA]
-- **Omit:** [OMIT_CRITERIA]
-
-Example:
-- Commit: Verbal yes, contract in legal, closing this month (90%+)
-- Best Case: Strong engagement, decision maker bought in, some risk (60-89%)
-- Pipeline: Active opportunity, meetings happening, not yet qualified (20-59%)
-- Omit: Early stage, stale, or long-shot (below 20%)
-
----
-
-## Your Selling Style
-
-### Follow-Up Preferences
-Guide the AI on how to draft follow-ups that sound like you:
-
-**Tone:** [FOLLOWUP_TONE]
-- Options: Professional-warm, Direct-brief, Consultative-detailed, Casual-friendly
-- Default: Professional-warm
-
-**Length:** [FOLLOWUP_LENGTH]
-- Options: Short (under 100 words), Medium (100-200), Detailed (200-300)
-- Default: Short
-
-**Structure:** [FOLLOWUP_STRUCTURE]
-- Options: Bullet-points, Paragraphs, Hybrid
-- Default: Hybrid (short paragraph + bullet list of next steps)
-
-**Sign-off:** [EMAIL_SIGNOFF]
-- Example: "Best," / "Thanks," / "Talk soon," / "Cheers,"
-
-**Signature block:**
-```
-[USER_NAME]
-[USER_ROLE] | [CUSTOMER_NAME]
-[USER_PHONE]
-[USER_EMAIL]
-```
-
-### Meeting Prep Preferences
-What you want in your prep briefs:
-
-- [ ] Company overview (always include)
-- [ ] Recent news (last 30/60/90 days — choose: [NEWS_WINDOW])
-- [ ] Tech stack analysis
-- [ ] Competitive intelligence
-- [ ] Contact LinkedIn summaries
-- [ ] Previous email thread summary
-- [ ] Deal history from CRM
-- [ ] Suggested talking points
-- [ ] Objection prep
-- [ ] Financial/invoice status (if existing customer)
-
-### Research Preferences
-What matters most when you research a prospect:
-
-**Prioritize:** [RESEARCH_PRIORITIES]
-- Example: Funding stage, hiring signals, tech stack, competitive landscape
-- What signals a good fit for your product
-
-**De-prioritize:** [RESEARCH_DEPRIORITIZE]
-- Example: Office locations, employee perks, CSR initiatives
-
----
-
-## Special Situations
-
-### End of Quarter
-- Proactivity: Maximum — flag every closable deal daily
-- Notifications: More frequent, interrupt for any deal movement
-- Pipeline summaries: Daily instead of weekly
-- Follow-up urgency: Same-day draft for every meeting
-- CRM focus: Ensure every deal has accurate stage and close date
-
-### Travel / Conference
-- Batch all non-HOT notifications
-- Auto-draft "in meetings, will follow up tomorrow" for non-urgent emails
-- Research new contacts met at the event (business card queue)
-- Hold pipeline summaries until you're back
-
-### Vacation / PTO
-- **Dates:** [VACATION_DATES]
-- **Coverage:** [BACKUP_REP]
-- **Handling:** Triage continues, HOT items forwarded to [BACKUP_REP], all drafts held
-- **Emergency only:** [EMERGENCY_CRITERIA]
-
----
-
-## Learning & Adaptation
-
-### Feedback Log
-*(Auto-updated as you provide corrections)*
-
-**Week 1:**
-- [FEEDBACK] -> [ACTION_TAKEN]
-
-**Week 2:**
-- [FEEDBACK] -> [ACTION_TAKEN]
-
-### Preferences Learned
-*(Auto-populated from your corrections and edits)*
-
-- You prefer [LEARNED_PREFERENCE]
-- You don't like when [LEARNED_DISLIKE]
-- For [SITUATION], you want [SPECIFIC_BEHAVIOR]
+### Compliance Reminders
+- Never make clinical claims beyond FDA-cleared indications
+- Never promise surgical outcomes
+- Adverse events must be reported to quality team within 24 hours
+- Off-label use questions → refer to regulatory team
+- All promotional claims must come from approved marketing materials
 
 ---
 
 ## Success Metrics
 
 ### What Success Looks Like
-**Primary:** Time saved per week on non-selling activities
-- Target: [TIME_SAVED_TARGET] hours/week (default: 10-15)
-- Measurement: Self-reported weekly, tracked over time
+**Primary:** Time saved per week on logistics and admin
+- Target: 10-15 hours/week (currently spent calling Gary, waiting for labels, tracking shipments)
+- Measurement: Reduction in coordinator call volume, order processing time
 
 **Secondary:**
-- Response time to prospect emails: Target under [RESPONSE_TIME_TARGET] hours
-- Follow-up completion rate: Target [FOLLOWUP_RATE_TARGET]% of meetings get same-day follow-up
-- Pipeline accuracy: Fewer surprises at forecast, stages match reality
-- Meeting preparedness: Walk into every call having reviewed the brief
+- Order-to-label time: Target under 30 minutes (currently 2-4 hours)
+- Pre-surgery confirmation rate: 100% of cases confirmed 24h before surgery
+- Return compliance: Devices returned within 14 days of surgery completion
+- Rep satisfaction: "I just text and it happens"
 
-### Check-In Questions (Weekly)
-- Did the assistant save me time this week? Roughly how much?
-- Did any triage miss a HOT email? Was anything incorrectly archived?
-- Are the follow-up drafts getting closer to my voice?
-- Did I miss any deal updates that the assistant should have caught?
-- What manual task did I do this week that could be automated?
+### Monthly Metrics
+- Cases completed (target: 8-15/month per rep)
+- Revenue generated (target: $40-75K/month per rep)
+- Average order processing time
+- Shipment on-time delivery rate
+- Device utilization rate (% of time devices are in use vs. sitting in warehouse)
+- Return turnaround time
 
 ---
 
 ## Notes
 
 ### Industry Context
-Things obvious in [CUSTOMER_INDUSTRY] but not to AI:
-- [INDUSTRY_NORM_1]
-- [INDUSTRY_JARGON_1]: [DEFINITION]
-- [INDUSTRY_JARGON_2]: [DEFINITION]
+Things obvious in orthopedic medical devices but not to AI:
+- **Revision surgery:** A second surgery to fix/replace a previously implanted device. Much more complex than the original surgery.
+- **Loaner/rental model:** The dominant business model for surgical devices — hospital doesn't buy, they rent per surgery. Common across all orthopedic device companies.
+- **OR:** Operating Room. Where surgery happens. Has strict sterile requirements.
+- **Sterile processing:** Hospital department that sterilizes reusable surgical instruments between uses.
+- **Rep in the OR:** Medical device reps often observe surgeries to provide technical support to surgeons. This is normal in the industry.
+- **Credentialing:** Hospitals require reps to be credentialed (background check, training verification) before entering the facility.
+- **Consignment:** Devices stored at the hospital, billed only when used. Reduces shipping logistics but ties up inventory.
+- **Par level:** The target number of each device to keep in stock at the warehouse.
 
-### Company-Specific Context
-Internal terms and processes:
-- [INTERNAL_TERM_1]: [MEANING]
-- [INTERNAL_PROCESS_1]: [HOW_IT_WORKS]
-- [SALES_METHODOLOGY]: [DESCRIPTION]
-  - Example: MEDDPICC, BANT, Challenger, Sandler, etc.
-
-### Anything Else
-- [ADDITIONAL_CONTEXT]
+### Shukla Medical Context
+- Headquarters: Linwood, NJ (warehouse ships from here)
+- Legacy website: shuklamedical.com (C# frontend, being replaced by Atomik Bot chat)
+- Current order process: Rep → call/email Gary → Gmail → Freshdesk → Epicor → FedEx → email label to rep (ALL MANUAL)
+- Target order process: Rep → text Atomik Bot → auto everything → label sent to rep (AUTOMATED)
 
 ---
 
 ## Updates
 
-**Fill in during onboarding:** All [BRACKETS] above
-**Update when things change:** Quota, territory, team, triage rules, deal priorities
+**Fill in during onboarding:** Rep name, territory, phone, email, assigned hospitals
+**Update when things change:** Territory, hospital assignments, product catalog changes
 **Review quarterly:** Full pass through all sections
 
-**Last updated:** [DEPLOYMENT_DATE]
-**Next review:** [NEXT_REVIEW_DATE]
+**Last updated:** 2026-02-11
+**Next review:** 2026-05-11
 
 ---
 
-*This file is private to your Atomik Bot instance. Information here is never shared externally.*
+*This file is private to your Atomik Bot instance. Information here is never shared with other reps or externally.*

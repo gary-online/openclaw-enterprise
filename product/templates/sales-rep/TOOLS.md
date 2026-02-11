@@ -1,294 +1,348 @@
-# TOOLS.md - Sales Stack Integrations
+# TOOLS.md - Sales Operations Stack
 
-> This file defines the tools and integrations your AI sales assistant uses. Each tool includes setup instructions, capabilities, and status.
+> This file defines the tools and integrations your AI field sales assistant uses. Each tool includes setup instructions, capabilities, and status. Stack: Freshdesk + Epicor/Kinetic + FedEx + Google Workspace.
 
 ## Configuration Status
 
-**Deployment date:** [DEPLOYMENT_DATE]
-**Last updated:** [DEPLOYMENT_DATE]
-**Template:** sales-rep
+**Deployment date:** 2026-02-11
+**Last updated:** 2026-02-11
+**Template:** sales-rep (medical device)
 
 ### Setup Checklist
-- [ ] LLM API configured (OpenRouter or Anthropic -- required)
-- [ ] Gmail plugin enabled and authorized
-- [ ] Slack plugin enabled and connected
+- [ ] LLM API configured (OpenRouter or Anthropic — required)
+- [ ] WhatsApp/SMS channel enabled (primary rep interface)
+- [ ] Freshdesk API connected (ticketing)
+- [ ] Epicor/Kinetic REST API connected (ERP/CRM — orders, inventory, customers)
+- [ ] FedEx Ship Manager API connected (labels, tracking)
+- [ ] Google Workspace connected (Gmail + Calendar)
 - [ ] Web search (Brave) API key configured
 - [ ] Workflows plugin enabled (for scheduled tasks)
 - [ ] Memory-core plugin active (default)
-- [ ] CRM adapter connected (optional, enhances Pipeline + Meeting Prep)
-- [ ] Accounting adapter connected (optional, adds invoice data)
 
 ---
 
-## Required OpenClaw Plugins
+## Core Integrations
 
-These plugins must be enabled for the sales assistant to function. Enable via OpenClaw CLI on the VM.
+### Freshdesk (Helpdesk & Ticketing)
 
-### memory-core
-**Status:** Active (enabled by default)
-**Purpose:** Persistent memory across sessions — stores learned preferences, deal context, triage rules, research cache
+**Status:** Required — launch integration
+**Purpose:** Create and track tickets for every order, shipment, and service request. Central audit trail for all rep activity.
 
-**Why required:** Every mode depends on memory. Triage rules, your writing style, deal history, and prospect research are all stored here. Without it, the assistant starts from zero every conversation.
-
-**Setup:**
-```bash
-# Already enabled by default — verify with:
-openclaw plugins list | grep memory-core
-```
-
-### gmail
-**Status:** [STATUS]
-**Purpose:** Read inbox, draft emails, send with approval, calendar access
-
-**Why required:** Powers Inbox Triage, Follow-Up Drafter, and provides email history for Meeting Prep and Pipeline Assistant.
+**API Details:**
+- Base URL: `https://shuklamedical.freshdesk.com/api/v2/`
+- Authentication: API key (per-agent key in credentials)
+- Rate limit: 1000 requests/hour (more than sufficient)
+- Documentation: https://developers.freshdesk.com/api/
 
 **Setup:**
 ```bash
-# 1. Enable the plugin
-openclaw config set plugins.entries.gmail.enabled true
+# Store Freshdesk API key
+echo "FRESHDESK_API_KEY=your_key_here" >> ~/.openclaw/credentials/.env
+echo "FRESHDESK_DOMAIN=shuklamedical" >> ~/.openclaw/credentials/.env
 
-# 2. Install Gmail webhook handler dependencies
-# See Gmail setup guide for full Pub/Sub + Tailscale Funnel setup
-
-# 3. Authorize your Gmail account
-# Requires GCP project with Gmail API + Pub/Sub API enabled
-# OAuth flow via gogcli for headless VM authorization
-
-# 4. Start the Gmail webhook handler
-openclaw webhooks gmail setup --account [USER_EMAIL] --project [GCP_PROJECT_ID]
-openclaw webhooks gmail run
-
-# 5. Restart gateway
-systemctl --user restart openclaw-gateway
+# Verify connection
+curl -u "API_KEY:X" https://shuklamedical.freshdesk.com/api/v2/tickets?per_page=1
 ```
 
 **Capabilities:**
-- Read incoming emails (real-time via webhook)
-- Search email history (for meeting prep and deal context)
-- Draft reply emails (held for user approval)
-- Send emails on user approval
-- Read calendar events (meeting times, attendees)
+- **Create tickets:** New order → new ticket with all details (device, hospital, surgeon, dates)
+- **Update tickets:** Add shipping info, tracking numbers, status changes
+- **Read tickets:** Look up order status, history, open items for a rep
+- **Search:** Find tickets by rep, hospital, device, status
+- **Custom fields:** Map to order type, surgery date, device, hospital, surgeon
+- **Tags:** Auto-tag with rep name, territory, device type, urgency level
 
-**Security:**
-- OAuth 2.0 authentication (no stored password)
-- Scopes: read, compose, send, calendar read-only
-- All sent emails require explicit user approval
-- Email content never stored outside the VM
-
-### slack
-**Status:** [STATUS]
-**Purpose:** Command interface, notifications, approval workflows
-
-**Why required:** Primary interface for all slash commands (/triage, /prep, /followup, /pipeline, /research) and for delivering notifications, prep briefs, and draft approvals.
-
-**Setup:**
-```bash
-# 1. Create Slack app at https://api.slack.com/apps (From Scratch)
-# 2. Enable Socket Mode, copy App-Level Token (xapp-...)
-# 3. Add bot scopes: channels:read, channels:history, chat:write,
-#    users:read, im:write, im:history, app_mentions:read
-# 4. Install to workspace, copy Bot Token (xoxb-...)
-# 5. Enable Event Subscriptions: message.im, app_mention
-# 6. App Home: Enable Messages Tab + allow Slash commands
-
-# On the VM:
-openclaw config set plugins.entries.slack.enabled true
-systemctl --user restart openclaw-gateway
-openclaw channels add --channel slack \
-  --bot-token '[SLACK_BOT_TOKEN]' \
-  --app-token '[SLACK_APP_TOKEN]'
-
-# User pairing (required for each Slack user):
-# User DMs the bot -> gets pairing code
-# Owner runs: openclaw pairing approve slack <code>
+**Ticket Template (auto-created for each order):**
+```
+Subject: [ORDER_TYPE] — [DEVICE] — [HOSPITAL] — [SURGERY_DATE]
+Description:
+  Rep: [REP_NAME]
+  Device: [DEVICE_NAME] (Size [SIZE])
+  Hospital: [HOSPITAL_NAME], [CITY] [STATE]
+  Surgeon: Dr. [SURGEON_NAME]
+  Surgery Date: [DATE]
+  Order Type: Rental / Purchase / Demo
+  Quantity: [QTY]
+  Epicor Order: [SO_NUMBER]
+  FedEx Tracking: [TRACKING] (added after label generation)
+Priority: [URGENT/HIGH/MEDIUM/NORMAL] (based on surgery date)
+Tags: [rep_name], [territory], [device_type]
 ```
 
-**Capabilities:**
-- Receive slash commands from user
-- Deliver notifications (HOT email alerts, prep briefs, draft approvals)
-- Interactive approve/edit/discard for follow-up drafts
-- Daily and weekly summary delivery
-- DM-based communication (private to user)
-
-### workflows
-**Status:** [STATUS]
-**Purpose:** Scheduled tasks — weekly pipeline summaries, daily stale deal checks, morning triage
-
-**Why required:** Enables automated scheduling for Pipeline Assistant (weekly summary, daily stale deal scan) and Inbox Triage (morning summary delivery).
-
-**Setup:**
-```bash
-openclaw config set plugins.entries.workflows.enabled true
-systemctl --user restart openclaw-gateway
-```
-
-**Scheduled tasks configured by this template:**
-| Task | Schedule | Mode |
-|------|----------|------|
-| Morning triage summary | Daily, [TRIAGE_SUMMARY_TIME] (default 8:00 AM) | Inbox Triage |
-| Stale deal check | Daily, 9:00 AM | Pipeline Assistant |
-| Weekly pipeline summary | Monday, [PIPELINE_SUMMARY_TIME] (default 8:00 AM) | Pipeline Assistant |
-| Research cache refresh | Weekly, Sunday 2:00 AM | Prospect Research |
+**Freshdesk Custom Fields to Configure:**
+| Field | Type | Values |
+|-------|------|--------|
+| Surgery Date | Date | — |
+| Device Type | Dropdown | Hip Extraction, Tibial Kit, Femoral Head, Screw Extraction, Cement Removal |
+| Device Size | Dropdown | 2, 3, 4, N/A |
+| Order Type | Dropdown | Rental, Purchase, Demo, Consignment, Return |
+| Hospital | Text | — |
+| Surgeon | Text | — |
+| Epicor Order # | Text | — |
+| FedEx Tracking | Text | — |
+| Rep Name | Text | (auto-filled) |
+| Territory | Text | (auto-filled) |
 
 ---
 
-## Web Search
+### Epicor/Kinetic (ERP — Orders, Inventory, Customers)
+
+**Status:** Required — launch integration
+**Purpose:** Source of truth for orders, inventory, customer accounts, and pricing. The AI reads inventory and creates sales orders here.
+
+**API Details:**
+- Base URL: `https://[EPICOR_INSTANCE].epicorsaas.com/api/v2/odata/[COMPANY]/`
+- Authentication: API Key or Basic Auth (per Epicor configuration)
+- Protocol: OData REST API
+- Documentation: Epicor Kinetic REST API Guide (version 2023.2+)
+
+**Setup:**
+```bash
+# Store Epicor credentials
+echo "EPICOR_BASE_URL=https://instance.epicorsaas.com" >> ~/.openclaw/credentials/.env
+echo "EPICOR_API_KEY=your_key_here" >> ~/.openclaw/credentials/.env
+echo "EPICOR_COMPANY=ShklaMed" >> ~/.openclaw/credentials/.env
+```
+
+**Capabilities — Read (autonomous):**
+- **Inventory:** Check stock levels by part number, warehouse, lot
+  - Endpoint: `Erp.BO.PartSvc/Parts` + `Erp.BO.PartBinSvc/PartBins`
+  - Data: Quantity on hand, quantity allocated, quantity available, warehouse location
+- **Customers:** Look up hospital accounts, addresses, credit terms
+  - Endpoint: `Erp.BO.CustomerSvc/Customers`
+  - Data: Customer ID, name, address, ship-to addresses, credit status, sales history
+- **Pricing:** Look up current price list for devices
+  - Endpoint: `Erp.BO.PriceListSvc/PriceLists`
+- **Order history:** Pull past orders by customer, rep, date range
+  - Endpoint: `Erp.BO.SalesOrderSvc/SalesOrders`
+- **Rental tracking:** Check loaner/rental status and return dates
+  - Custom BAQ or UD table for rental tracking
+
+**Capabilities — Write (with rep confirmation):**
+- **Create sales order:** New order entry with header + line items
+  - Endpoint: `Erp.BO.SalesOrderSvc/SalesOrders` (POST)
+  - Required: Customer ID, Part Number, Quantity, Need-By Date, Salesperson
+- **Update order:** Modify dates, quantities, shipping instructions
+  - Endpoint: `Erp.BO.SalesOrderSvc/SalesOrders(OrderNum)` (PATCH)
+
+**Epicor Data Mapping:**
+| Atomik Concept | Epicor Entity | Key Field |
+|---------------|---------------|-----------|
+| Device | Part | PartNum |
+| Hospital | Customer | CustNum / CustID |
+| Order | Sales Order | OrderNum |
+| Rep | Salesperson | SalesRepCode |
+| Warehouse | Warehouse | WarehouseCode |
+| Surgery Date | Order Line | NeedByDate |
+| Rental | (Custom UD table) | RentalID |
+
+**Important Epicor Notes:**
+- Epicor uses `CustNum` (internal) and `CustID` (human-readable) — always store both
+- Sales orders need a valid `CustNum`, `PartNum`, and `SalesRepCode`
+- Inventory is real-time but may lag by a few minutes during batch processing
+- Need-By Date should be set to surgery date minus 1 day (delivery buffer)
+
+---
+
+### FedEx (Shipping & Tracking)
+
+**Status:** Required — launch integration
+**Purpose:** Generate shipping labels, track packages, create return labels. Replaces the manual process of Gary logging into Ship Manager.
+
+**API Details:**
+- Base URL: `https://apis.fedex.com/` (production) or `https://apis-sandbox.fedex.com/` (test)
+- Authentication: OAuth 2.0 (Client ID + Client Secret → Bearer Token)
+- Key endpoints:
+  - Ship: `POST /ship/v1/shipments` — create shipment and generate label
+  - Track: `POST /track/v1/trackingnumbers` — track by number
+  - Rate: `POST /rate/v1/rates/quotes` — get shipping rates
+  - Cancel: `PUT /ship/v1/shipments/cancel` — cancel shipment
+- Documentation: https://developer.fedex.com/api/en-us/catalog.html
+
+**Setup:**
+```bash
+# Store FedEx API credentials
+echo "FEDEX_CLIENT_ID=your_client_id" >> ~/.openclaw/credentials/.env
+echo "FEDEX_CLIENT_SECRET=your_client_secret" >> ~/.openclaw/credentials/.env
+echo "FEDEX_ACCOUNT_NUMBER=your_account_number" >> ~/.openclaw/credentials/.env
+
+# Ship-from address (Shukla Medical warehouse)
+echo "SHIP_FROM_NAME=Shukla Medical" >> ~/.openclaw/credentials/.env
+echo "SHIP_FROM_STREET=123 Industrial Blvd" >> ~/.openclaw/credentials/.env
+echo "SHIP_FROM_CITY=Linwood" >> ~/.openclaw/credentials/.env
+echo "SHIP_FROM_STATE=NJ" >> ~/.openclaw/credentials/.env
+echo "SHIP_FROM_ZIP=08221" >> ~/.openclaw/credentials/.env
+echo "SHIP_FROM_PHONE=6095551234" >> ~/.openclaw/credentials/.env
+```
+
+**Capabilities:**
+- **Create shipment:** Generate label with PDF download link
+  - Ship-from: Shukla Medical warehouse (Linwood, NJ)
+  - Ship-to: Hospital address (from Epicor customer record)
+  - Service: Auto-selected based on surgery date urgency (see AGENTS.md)
+  - Package: FedEx Box or custom dimensions based on device
+  - Reference fields: Epicor order number, Freshdesk ticket number
+  - Special handling: "MEDICAL DEVICE — FRAGILE" flag
+- **Track shipment:** Real-time status, estimated delivery, exceptions
+- **Create return label:** Hospital → Shukla Medical warehouse
+- **Cancel shipment:** Cancel before pickup
+- **Get rates:** Compare service options and costs
+
+**Label Delivery:**
+1. Generate label via API → receive PDF
+2. Send PDF to rep via WhatsApp attachment
+3. Also email to rep (for forwarding to hospital)
+4. Store tracking number in Freshdesk ticket + Epicor order
+
+**FedEx Service Codes:**
+| Service | Code | Use When |
+|---------|------|----------|
+| FedEx Same Day | `SAME_DAY` | Emergency (surgery today) |
+| FedEx Priority Overnight | `PRIORITY_OVERNIGHT` | Surgery within 48h |
+| FedEx Standard Overnight | `STANDARD_OVERNIGHT` | Surgery within 3 days |
+| FedEx 2Day | `FEDEX_2_DAY` | Surgery within 1 week |
+| FedEx Express Saver | `FEDEX_EXPRESS_SAVER` | Surgery 1+ week out |
+| FedEx Ground | `FEDEX_GROUND` | Returns (no urgency) |
+
+---
+
+### Google Workspace (Email + Calendar)
+
+**Status:** Required — launch integration
+**Purpose:** Send/receive emails (order confirmations, labels, hospital communications), calendar for case scheduling.
+
+**Setup:**
+```bash
+# Google Workspace is configured via the google-workspace MCP tools
+# See main TOOLS.md for OAuth setup details
+
+# Gmail capabilities:
+# - Read incoming emails (order requests that come via email instead of text)
+# - Send emails with attachments (FedEx labels, product spec sheets)
+# - Draft emails for rep approval (surgeon communications)
+# - Search email history
+
+# Calendar capabilities:
+# - Read surgery schedule / case calendar
+# - Create calendar events for upcoming cases
+# - Set reminders for pre-surgery checklists
+```
+
+**Email Use Cases:**
+- Forward FedEx label PDFs to reps and hospital contacts
+- Send order confirmations with all details
+- Draft surgeon outreach emails for rep approval
+- Send product spec sheets and marketing materials
+- Read incoming order requests from reps who email instead of text
+
+**Calendar Use Cases:**
+- Create events for each scheduled surgery case
+- Set 48h and 24h reminders for pre-surgery checklists
+- Track rep availability for case coverage
+- Block time for device delivery windows
+
+---
+
+## Communication Channels
+
+### WhatsApp Business API
+
+**Status:** Primary channel — launch integration
+**Purpose:** Main interface for reps to submit orders, check status, and receive updates via text.
+
+**Setup:**
+```bash
+# WhatsApp Business API via Meta Cloud API or third-party BSP
+# Configured as an OpenClaw channel
+
+openclaw channels add --channel whatsapp \
+  --phone-number-id '[PHONE_NUMBER_ID]' \
+  --access-token '[WHATSAPP_ACCESS_TOKEN]' \
+  --verify-token '[WEBHOOK_VERIFY_TOKEN]'
+```
+
+**Capabilities:**
+- Receive text messages from paired reps
+- Send text responses (order confirmations, tracking, inventory)
+- Send document attachments (FedEx label PDFs)
+- Send template messages (order confirmations, delivery alerts)
+- Read receipts (know when rep saw the message)
+
+### SMS (Twilio)
+
+**Status:** Fallback channel
+**Purpose:** Backup for reps who don't use WhatsApp or when WhatsApp is unavailable.
+
+**Setup:**
+```bash
+echo "TWILIO_ACCOUNT_SID=your_sid" >> ~/.openclaw/credentials/.env
+echo "TWILIO_AUTH_TOKEN=your_token" >> ~/.openclaw/credentials/.env
+echo "TWILIO_PHONE_NUMBER=+1XXXXXXXXXX" >> ~/.openclaw/credentials/.env
+```
+
+---
+
+## Support Integrations
 
 ### Brave Search API
-**Status:** [STATUS]
-**Purpose:** Prospect research, company intel, competitive intelligence, news monitoring
+**Status:** Active
+**Purpose:** Look up hospital addresses, surgeon info, product comparisons, general knowledge queries from reps.
 
 **Configuration:**
 ```bash
-# API key is configured in openclaw.json:
 openclaw config set tools.web.search.apiKey '[BRAVE_API_KEY]'
 ```
 
-**How to get API key:**
-1. Sign up at https://brave.com/search/api/
-2. Generate API key
-3. Configure via CLI (above)
-
-**Pricing:**
-- Free tier: 2,000 queries/month (sufficient for most reps)
-- Pro tier: $5/month for 5,000 queries
-
 **Used by:**
-- Prospect Research mode (company profiles, news, tech stack)
-- Meeting Prep mode (pre-call company research)
-- Pipeline Assistant (monitoring prospect company news)
+- Admin Assistant mode (hospital lookups, product info)
+- Case Scheduling (hospital address verification)
+- General rep questions
 
 ---
 
-## CRM Integration (Atomik CRM Adapter)
+## Scheduled Tasks
 
-### Overview
-**Status:** Coming soon (enhances Pipeline Assistant + Meeting Prep)
-**Purpose:** Read deal/contact/activity data from your CRM, suggest updates
-
-The CRM adapter is a proprietary Atomik integration that connects your CRM to the AI assistant. It uses a universal adapter pattern — the same workspace template works regardless of CRM vendor.
-
-### Supported CRMs
-| CRM | Status | Access Level |
-|-----|--------|-------------|
-| HubSpot | Phase 1 | Read-only (then read-write) |
-| Salesforce | Phase 2 | Read-only (then read-write) |
-
-### Configuration (when available)
-```
-CRM Provider: [CRM_PROVIDER]
-CRM Instance: [CRM_INSTANCE_URL]
-Authentication: OAuth 2.0
-```
-
-**Setup (when adapter ships):**
-1. Authenticate via OAuth flow (browser-based, one-time)
-2. Grant read access to: Deals, Contacts, Activities
-3. Write access added after validation period (with per-action approval)
-
-### Data Model
-The adapter reads:
-- **Deals:** Stage, amount, close date, owner, associated contacts
-- **Contacts:** Name, email, title, company, last activity date
-- **Activities:** Emails logged, calls logged, meetings logged, notes
-
-### What Works Without CRM
-At launch, before CRM is connected:
-- Pipeline Assistant tracks deals from email activity (less comprehensive)
-- Meeting Prep uses email history instead of logged activities
-- Follow-Up Drafter works fully (email-based)
-- Inbox Triage works fully (email-based)
-- Prospect Research works fully (web-based)
-
-Estimated value without CRM: ~70% of full capability. CRM adds the remaining 30%.
+### Workflow Schedule
+| Task | Schedule | Mode | Description |
+|------|----------|------|-------------|
+| Weekly case calendar | Monday 7:00 AM (rep TZ) | Case Scheduling | Full week's cases with delivery status |
+| Daily inventory check | Daily 6:30 AM | Inventory Tracking | Flag low-stock devices |
+| Pre-surgery checklist | 48h before each case | Case Scheduling | Confirm delivery, flag issues |
+| Delivery confirmation | Day of surgery, 7:00 AM | Shipping & Logistics | Confirm device received at hospital |
+| Overdue return alerts | Daily 9:00 AM | Inventory Tracking | Flag rentals past return date |
+| Monthly rep stats | 1st of month, 8:00 AM | Admin Assistant | Cases, revenue, returns for prior month |
+| FedEx tracking poll | Every 4 hours (active shipments) | Shipping & Logistics | Check for delays or exceptions |
 
 ---
 
-## Accounting Integration (Atomik Accounting Adapter)
+## Data Flow
 
-### Overview
-**Status:** Coming soon
-**Purpose:** Surface invoice and payment data in pipeline context
-
-### Supported Platforms
-| Platform | Status | Access Level |
-|----------|--------|-------------|
-| QuickBooks Online | Phase 1 | Read-only |
-| Xero | Phase 2 | Read-only |
-
-### Configuration (when available)
+### Order Lifecycle
 ```
-Accounting Provider: [ACCOUNTING_PROVIDER]
-Authentication: OAuth 2.0
-```
-
-### Capabilities (read-only)
-- Invoice status: sent, viewed, paid, overdue
-- Customer payment history
-- Outstanding balance by account
-- Overdue invoice alerts in pipeline context
-
-**Example in pipeline context:**
-```
-Deal: Acme Corp ($120K expansion)
-Note: Existing customer — $5K invoice 45 days overdue. Address before expansion discussion.
+Rep texts order → Atomik parses → Confirms with rep
+    ↓
+Rep confirms → Freshdesk ticket created → Epicor order created
+    ↓
+Inventory verified → FedEx label generated → Label sent to rep
+    ↓
+Device ships → Tracking updates → Delivery confirmed
+    ↓
+Surgery happens → Rep texts "done" → Return label generated
+    ↓
+Device returns → Received at warehouse → Epicor updated → Freshdesk closed
 ```
 
----
-
-## Calendar (Google Calendar)
-
-**Status:** Included with Gmail plugin
-**Purpose:** Read meeting schedule for Meeting Prep triggers
-
-**Capabilities:**
-- Read upcoming meetings (attendees, time, location/link)
-- Trigger Meeting Prep mode 30 min before external meetings
-- Identify meeting-free blocks for prospecting
-
-**No write access by default.** Calendar event creation (scheduling meetings) available in Draft & Confirm mode — the assistant proposes, you confirm.
-
----
-
-## Local File System
-
-**Status:** Active
-**Purpose:** Workspace config, logs, cached research, deal notes
-
-**Paths:**
-```
-~/.openclaw/workspace/     # This directory (workspace config files)
-~/.openclaw/credentials/   # API keys and secrets (not in git)
-~/.openclaw/logs/          # Activity logs and audit trail
-~/.openclaw/data/          # Cached research, deal data, exports
-```
-
-**Capabilities:**
-- Read/write workspace configuration files
-- Store and retrieve cached prospect research
-- Write activity logs and audit trail
-- Export pipeline summaries and reports
-
----
-
-## Optional Plugins
-
-These are not required but can be enabled for additional functionality.
-
-### Discord
-**Status:** Disabled (enable if your team uses Discord)
-```bash
-openclaw config set plugins.entries.discord.enabled true
-openclaw channels add --channel discord --token '[DISCORD_BOT_TOKEN]'
-systemctl --user restart openclaw-gateway
-```
-
-### Voice
-**Status:** Disabled (enable for voice-based interaction)
-```bash
-openclaw config set plugins.entries.voice.enabled true
-systemctl --user restart openclaw-gateway
-```
+### System of Record
+| Data | System of Record | Other Systems |
+|------|-----------------|---------------|
+| Orders | Epicor/Kinetic | Freshdesk (ticket), FedEx (shipment) |
+| Inventory | Epicor/Kinetic | — |
+| Customer accounts | Epicor/Kinetic | Freshdesk (contacts) |
+| Pricing | Epicor/Kinetic | — |
+| Tickets/audit trail | Freshdesk | — |
+| Shipments | FedEx | Freshdesk (tracking #), Epicor (ship date) |
+| Communications | Gmail + WhatsApp | Freshdesk (logged) |
+| Case calendar | Google Calendar | Freshdesk (surgery date field) |
 
 ---
 
@@ -297,34 +351,31 @@ systemctl --user restart openclaw-gateway
 ### Where Credentials Live
 ```
 ~/.openclaw/credentials/
-├── .env                    # API keys (LLM, Brave, etc.)
-├── google-credentials.json # GCP OAuth for Gmail
-└── (future) crm-oauth/    # CRM OAuth tokens
+├── .env                        # API keys (LLM, Brave, FedEx, Freshdesk, Epicor, Twilio)
+├── google-credentials.json     # GCP OAuth for Gmail/Calendar
+├── whatsapp-config.json        # WhatsApp Business API config
+└── fedex-oauth-token.json      # FedEx OAuth token (auto-refreshed)
 ```
 
 ### Security Rules
 - Credentials directory: chmod 700 (owner-only access)
 - .env file: chmod 600 (owner read/write only)
 - Never committed to git (.gitignore enforced)
-- Never displayed in logs, Slack messages, or email
-- Rotated every 90 days (manual reminder)
+- Never displayed in messages, logs, or rep communications
+- PHI compliance: No patient names, diagnoses, or medical records stored — only surgeon names, hospital names, and device details
+- Rep isolation: Each rep instance only accesses their own territory data
 
 ### Credential Rotation Schedule
 | Credential | Rotation | How |
 |-----------|----------|-----|
 | LLM API key | 90 days | Regenerate in provider dashboard |
 | Brave API key | 90 days | Regenerate at brave.com/search/api |
-| Slack tokens | Annual | Regenerate in Slack app settings |
-| Gmail OAuth | Auto-refresh | Handled by OAuth library |
-| CRM OAuth | Auto-refresh | Handled by adapter |
-
-### If Credentials Are Compromised
-1. Revoke the token immediately in the source system
-2. Generate a new credential
-3. Update on the VM: edit `~/.openclaw/credentials/.env`
-4. Restart: `systemctl --user restart openclaw-gateway`
-5. Review logs for unauthorized access
-6. Notify your Atomik Bot admin
+| Freshdesk API key | 90 days | Regenerate in Freshdesk admin |
+| Epicor API key | Per IT policy | Coordinate with Epicor admin |
+| FedEx OAuth | Auto-refresh | Handled by OAuth library (token expires hourly) |
+| Google OAuth | Auto-refresh | Handled by OAuth library |
+| WhatsApp token | 90 days | Regenerate in Meta Business Suite |
+| Twilio token | 90 days | Regenerate in Twilio console |
 
 ---
 
@@ -333,55 +384,53 @@ systemctl --user restart openclaw-gateway
 ### Monthly Cost Estimate
 | Tool | Cost | Notes |
 |------|------|-------|
-| LLM API (Anthropic/OpenRouter) | $100-300/month | Depends on usage volume |
+| LLM API (Anthropic/OpenRouter) | $100-300/month | Depends on message volume |
 | Brave Search | $0-5/month | Free tier usually sufficient |
-| Gmail | $0 | Included with Google Workspace |
-| Slack | $0 | Bot doesn't count as paid user |
-| CRM adapter | Included | Part of Atomik Bot subscription |
-| Accounting adapter | Included | Part of Atomik Bot subscription |
-| **Total tools cost** | **$100-305/month** | Excludes Atomik Bot subscription |
+| Google Workspace | $0 | Included with existing subscription |
+| Freshdesk | $0 | Existing subscription |
+| Epicor/Kinetic | $0 | Existing subscription (API access included) |
+| FedEx API | $0 | Shipping costs are per-label (existing account) |
+| WhatsApp Business | $0-50/month | Per-conversation pricing after 1000 free/month |
+| Twilio SMS | $0-20/month | Fallback only, low volume |
+| **Total tools cost** | **$100-375/month** | Excludes Atomik Bot subscription |
 
-### Usage Monitoring
-All tool usage is logged to:
-```
-~/.openclaw/logs/tool-usage.log
-```
-
-Review monthly to track API costs and optimize usage patterns.
+**ROI context:** If Atomik saves 1 coordinator hour per day ($25-40/hr), the tooling cost pays for itself in the first week. If it enables even 1 additional case per rep per month ($5K revenue), the ROI is 15-50x.
 
 ---
 
 ## Troubleshooting
 
-### Gmail Not Receiving Emails
-- Check webhook handler: `systemctl --user status openclaw-gmail`
-- Verify Pub/Sub subscription: `gcloud pubsub subscriptions list`
-- Check Tailscale Funnel is active: `tailscale funnel status`
-- Review logs: `journalctl --user -u openclaw-gmail -f`
+### Freshdesk Not Creating Tickets
+- Verify API key: `curl -u "API_KEY:X" https://shuklamedical.freshdesk.com/api/v2/tickets?per_page=1`
+- Check rate limits (1000/hr — unlikely to hit)
+- Verify custom fields exist and match expected values
 
-### Slack Commands Not Responding
-- Verify bot is online: check Slack app settings
-- Check gateway: `systemctl --user status openclaw-gateway`
-- Verify pairing: bot won't respond to unpaired users
-- Check Socket Mode is enabled in Slack app settings
+### Epicor Connection Issues
+- Check VPN/network access to Epicor instance
+- Verify API key hasn't expired
+- Test: `curl -H "Authorization: Bearer API_KEY" https://instance.epicorsaas.com/api/v2/odata/Company/`
+- Common issue: Epicor session timeouts — ensure connection pooling
 
-### Web Search Returning Empty Results
-- Verify Brave API key: `openclaw config get tools.web.search.apiKey`
-- Check API quota: visit brave.com/search/api dashboard
-- Try a manual search to confirm API is working
+### FedEx Label Generation Failing
+- Check OAuth token refresh: token expires every 60 minutes
+- Verify account number is correct
+- Test with sandbox first: `https://apis-sandbox.fedex.com/`
+- Common issue: Address validation — ensure hospital addresses match FedEx format
 
-### Scheduled Tasks Not Running
-- Check workflows plugin: `openclaw plugins list | grep workflows`
-- Verify gateway is running: `systemctl --user status openclaw-gateway`
-- Check timezone setting matches your working hours
+### WhatsApp Messages Not Delivering
+- Check webhook URL is accessible (Tailscale Funnel or public endpoint)
+- Verify phone number is registered with Meta Business
+- Check message template approval status (for template messages)
+- Review Meta webhook logs
 
 ### Getting Help
 1. Check logs: `journalctl --user -u openclaw-gateway -f`
-2. Run health check: `openclaw doctor`
-3. Contact your Atomik Bot admin
+2. Check Freshdesk for failed tickets
+3. Run health check: `openclaw doctor`
+4. Contact Gary (operations coordinator) for manual fallback
 
 ---
 
-*Last updated: [DEPLOYMENT_DATE]*
-*Template: sales-rep*
-*Customized for: [CUSTOMER_NAME]*
+*Last updated: 2026-02-11*
+*Template: sales-rep (medical device)*
+*Customized for: Shukla Medical field reps*

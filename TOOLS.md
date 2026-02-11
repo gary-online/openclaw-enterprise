@@ -48,12 +48,48 @@ This is Atomik's cheat sheet for Gary's infrastructure and tool configuration.
 - On VM: `~/.openclaw/workspace`
 - On debian host: `~/Projects/openclaw-enterprise`
 
-## Integrations (Not Yet Configured)
+## Integrations (Configured)
 
-- Email (IMAP/SMTP) — needed for Phase 1
-- Slack — guide at `docs/integrations/SLACK.md`
-- Calendar — not configured
-- CRM — not configured
+- **Google Workspace** — OAuth via MCP, account: `atomik.botfather@gmail.com`
+  - Gmail, Docs, Sheets, Calendar, Drive all accessible
+- **HubSpot** — MCP integration active (may not be primary CRM long-term)
+
+## Integrations (Not Yet Configured — Atomik Bot Stack)
+
+### Freshdesk (Ticketing / Order Lifecycle)
+- **What:** REST API v2 — tickets, contacts, companies, conversations
+- **Base URL:** `https://{domain}.freshdesk.com/api/v2/`
+- **Auth:** API key (base64 encoded as `{api_key}:X`)
+- **Key endpoints:** `GET/POST /tickets`, `GET /contacts`, `PUT /tickets/{id}`
+- **Needed:** Freshdesk account, API key, custom ticket fields for order data (rep, surgeon, product, ship date)
+- **Status:** ⬜ Not configured
+
+### Epicor / Kinetic (ERP — Orders, Inventory, Pricing)
+- **What:** REST API v2 — sales orders, inventory, parts, pricing
+- **Base URL:** `https://{server}/api/v2/odata/{company}/`
+- **Auth:** Basic auth or API key + OAuth2 (depends on deployment)
+- **Key endpoints:** `Erp.BO.SalesOrderSvc`, `Erp.BO.PartSvc`, `Erp.BO.InvTransferSvc`
+- **Needed:** Epicor instance URL, API credentials, company ID, BAQ names for common queries
+- **Note:** Shukla Medical runs Kinetic (cloud). Gary has access as a user — need admin/API creds.
+- **Status:** ⬜ Not configured
+
+### FedEx (Shipping — Labels, Tracking)
+- **What:** FedEx REST API (new OAuth2-based, replaces legacy SOAP)
+- **Base URL:** `https://apis.fedex.com/` (production) / `https://apis-sandbox.fedex.com/`
+- **Auth:** OAuth2 client credentials flow (`client_id` + `client_secret`)
+- **Key endpoints:** `POST /ship/v1/shipments` (create), `GET /track/v1/trackingnumbers` (track)
+- **Needed:** FedEx developer account, API key + secret, Shukla's shipper account number
+- **Status:** ⬜ Not configured
+
+### Twilio (SMS + WhatsApp — Rep Chat Channel)
+- **What:** Programmable Messaging API — SMS and WhatsApp Business
+- **Base URL:** `https://api.twilio.com/2010-04-01/Accounts/{AccountSid}/`
+- **Auth:** Account SID + Auth Token (basic auth)
+- **Key endpoints:** `POST /Messages.json` (send), webhooks for inbound
+- **WhatsApp:** Requires approved message templates + WhatsApp Business profile
+- **Needed:** Twilio account, phone number, WhatsApp Business approval, webhook endpoint
+- **Note:** This is the front door — reps text this number to submit orders
+- **Status:** ⬜ Not configured
 
 ---
 
