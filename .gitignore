@@ -1,6 +1,7 @@
 # Secrets - NEVER commit these
 .env
 .env.*
+!.env.*.example
 *.key
 credentials/
 secrets/
@@ -30,6 +31,10 @@ Thumbs.db
 # Node
 node_modules/
 dist/
+
+# Next.js dashboard
+dashboard/.next/
+dashboard/.env.local
 
 # Archives (may bundle secrets)
 *.tar.gz
