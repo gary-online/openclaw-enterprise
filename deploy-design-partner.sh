@@ -235,8 +235,19 @@ useradd -m -s /bin/bash openclaw
 mkdir -p /home/openclaw/.openclaw/workspace
 mkdir -p /home/openclaw/.openclaw/credentials
 mkdir -p /home/openclaw/.openclaw/logs
+mkdir -p /home/openclaw/.openclaw/extensions
+mkdir -p /home/openclaw/.google-mcp
 chmod 700 /home/openclaw/.openclaw/credentials
+chmod 700 /home/openclaw/.google-mcp
 chown -R openclaw:openclaw /home/openclaw/.openclaw
+chown -R openclaw:openclaw /home/openclaw/.google-mcp
+
+# Install MCP adapter plugin
+su - openclaw -c "openclaw plugins install openclaw-mcp-adapter"
+
+# Pre-cache MCP server npm packages (avoids slow first-run npx downloads)
+su - openclaw -c "npm cache add google-workspace-mcp@2.1.1"
+su - openclaw -c "npm cache add @hubspot/mcp-server@0.4.0"
 
 # Configure firewall
 ufw default deny incoming
@@ -294,6 +305,7 @@ WorkingDirectory=/home/openclaw/.openclaw
 ExecStart=/usr/bin/openclaw gateway --port 18789
 Restart=on-failure
 RestartSec=5
+EnvironmentFile=/home/openclaw/.openclaw/.env
 
 # Security hardening
 ProtectSystem=strict
@@ -317,6 +329,57 @@ echo "OpenClaw systemd service configured"
 REMOTE_DEPLOY
 
 log_success "OpenClaw systemd service deployed"
+
+# Step 4b: Configure MCP adapter with Google Workspace + HubSpot
+log_info "Step 4b: Configuring MCP servers (Google Workspace + HubSpot)..."
+
+ssh -i "$SSH_KEY_PATH" root@"$VM_IP" <<'REMOTE_MCP'
+set -euo pipefail
+
+# Write MCP adapter config into openclaw.json
+# The openclaw.json is created by the gateway on first start, so we write a
+# minimal config that includes the MCP adapter with both servers.
+# Credentials use ${VAR} interpolation from EnvironmentFile (.env).
+su - openclaw -c 'cat > /home/openclaw/.openclaw/openclaw.json' <<'OCJSON'
+{
+  "plugins": {
+    "entries": {
+      "mcp-adapter": {
+        "enabled": true,
+        "config": {
+          "servers": [
+            {
+              "name": "google-workspace",
+              "transport": "stdio",
+              "command": "npx",
+              "args": ["-y", "google-workspace-mcp@2.1.1", "serve"]
+            },
+            {
+              "name": "hubspot",
+              "transport": "stdio",
+              "command": "npx",
+              "args": ["-y", "@hubspot/mcp-server@0.4.0"],
+              "env": {
+                "PRIVATE_APP_ACCESS_TOKEN": "${HUBSPOT_PRIVATE_APP_TOKEN}"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
+OCJSON
+
+# Create empty .env (operator fills in during onboarding)
+touch /home/openclaw/.openclaw/.env
+chmod 600 /home/openclaw/.openclaw/.env
+chown openclaw:openclaw /home/openclaw/.openclaw/.env
+
+echo "MCP adapter configured (servers will connect after credentials are set)"
+REMOTE_MCP
+
+log_success "MCP servers configured"
 
 # Step 5: Clone and customize workspace template
 log_info "Step 5: Setting up workspace from template..."
@@ -496,8 +559,16 @@ EMAIL_PASSWORD=<your-app-password>
 SLACK_BOT_TOKEN=<your-slack-bot-token>
 SLACK_SIGNING_SECRET=<your-slack-signing-secret>
 
-# Optional: Other integrations
+# Optional: Web search
 BRAVE_API_KEY=<your-brave-api-key>
+
+# MCP Server Credentials
+# HubSpot CRM (Settings > Integrations > Private Apps)
+HUBSPOT_PRIVATE_APP_TOKEN=<your-hubspot-private-app-token>
+
+# Google Workspace MCP (OAuth handled separately via google-workspace-mcp CLI)
+# Run: npx google-workspace-mcp accounts add <account-name>
+# Credentials stored in ~/.google-mcp/ (no env var needed)
 ENVTEMPLATE
 
 chown openclaw:openclaw /home/openclaw/.openclaw/credentials/.env.template
@@ -556,13 +627,23 @@ NEXT STEPS
    - Add your LLM API key (OpenRouter or Anthropic — required)
    - Add other credentials as needed
 
-3. Start OpenClaw:
+3. Set up MCP integrations (during onboarding call):
+   a. Google Workspace:
+      - SSH tunnel: ssh -L 3000:127.0.0.1:3000 openclaw@$VM_IP
+      - Run: npx google-workspace-mcp accounts add main
+      - Open the OAuth URL in browser, authorize Google account
+   b. HubSpot CRM:
+      - Customer creates Private App in HubSpot (Settings > Integrations > Private Apps)
+      - Add token to ~/.openclaw/.env as HUBSPOT_PRIVATE_APP_TOKEN=<token>
+
+4. Start OpenClaw:
    - sudo systemctl start openclaw-gateway
 
-4. Test access:
+5. Test access:
    - SSH to VM
-   - Run: openclaw
-   - Send a test message
+   - Run: openclaw health
+   - Check plugins: openclaw plugins list (should show mcp-adapter as loaded)
+   - Send a test message via Slack or Discord
 
 SUPPORT
 -------
@@ -612,7 +693,9 @@ log_warning "TODO:"
 log_warning "  1. Configure DNS A record: $SUBDOMAIN -> $VM_IP"
 log_warning "  2. Email customer with access instructions"
 log_warning "  3. Schedule onboarding call to configure credentials"
-log_warning "  4. Help customer customize workspace during first session"
+log_warning "  4. During onboarding: set up Google Workspace OAuth (browser flow)"
+log_warning "  5. During onboarding: get customer's HubSpot Private App token"
+log_warning "  6. Help customer customize workspace during first session"
 echo ""
 log_info "Estimated time to full setup: 1-2 hours including onboarding call"
 echo ""
