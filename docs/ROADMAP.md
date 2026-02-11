@@ -27,8 +27,8 @@ This roadmap outlines the path from a working personal AI assistant to a revenue
 | **Integrations** | Complete | Slack, Discord, Gmail (Pub/Sub), Brave Search all operational |
 | **Plugins** | 6/34 loaded | memory-core, slack, discord, device-pair, phone-control, talk-voice |
 | **Security hardening** | Complete | UFW, fail2ban, SSH hardening, systemd sandboxing, auditd |
-| **Sales-rep template** | Drafted | 6 workspace files in `workspace-template/sales-rep/` |
-| **Default template** | Complete | 6 workspace files in `workspace-template/default/` |
+| **Sales-rep template** | Drafted | 6 workspace files in `product/templates/sales-rep/` |
+| **Default template** | Complete | 6 workspace files in `product/templates/default/` |
 | **Atomik CLI** | Scaffolded | `init`, `health`, `workspace lint/templates` commands working |
 | **Agent team** | Complete | 17 Claude Code agents (6 execution + 11 consultant) |
 | **Strategy docs** | Consolidated | STRATEGY.md, WRAPPER_ARCHITECTURE_PLAN.md (v3, 6-consultant reviewed) |
@@ -455,9 +455,9 @@ Shows when each sales-rep capability becomes available:
 
 | Path | Purpose |
 |------|---------|
-| `workspace-template/sales-rep/` | Sales-rep workspace files (6 files) |
-| `workspace-template/default/` | Default generic template (6 files) |
-| `atomik-cli/` | Admin CLI (Node.js, v0.1.0) |
+| `product/templates/sales-rep/` | Sales-rep workspace files (6 files) |
+| `product/templates/default/` | Default generic template (6 files) |
+| `product/atomik-cli/` | Admin CLI (Node.js, v0.1.0) |
 | `atomik-cli/src/commands/` | CLI commands (init, health, workspace) |
 | `atomik-cli/src/lib/` | Config, SSH, workspace lint/templates |
 | `deploy-design-partner.sh` | Bash deployment script (to be ported to CLI) |
