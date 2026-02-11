@@ -1,476 +1,444 @@
-# Atomik Bot Development Roadmap (v2)
+# ROADMAP.md — Atomik Bot
 
-**Updated:** 2026-02-09
-**Owner:** Gary (Founder)
-**Status:** Phase 0 Complete — Transitioning to Phase 1
-**Related:** [WRAPPER_ARCHITECTURE_PLAN.md](WRAPPER_ARCHITECTURE_PLAN.md) | [ARCHITECTURE.md](ARCHITECTURE.md) | [../STRATEGY.md](../STRATEGY.md)
+> **Mobile-first AI operations layer for field sales teams.**
+>
+> Last updated: 2026-02-11
+> Replaces: old ROADMAP.md, WRAPPER_ARCHITECTURE_PLAN.md, relevant parts of STRATEGY.md
 
 ---
 
 ## Executive Summary
 
-This roadmap outlines the path from a working personal AI assistant to a revenue-generating SaaS product focused on **B2B sales automation**. We validated the core platform (Phase 0), built a sales-rep workspace template, scaffolded the admin CLI, and connected all key integrations. Now we execute: recruit design partners, build the wrapper, and get to first revenue.
+Field sales reps in medical devices, industrial equipment, and construction live in their cars. They're between hospitals, job sites, and client meetings all day. They don't have time to log into clunky dashboards, fill out forms, or chase down operations staff for shipping labels.
 
-**Philosophy:** Deploy first, automate later. Build the product customers will pay for before building the platform to deliver it at scale.
+**Atomik Bot** is a chat-and-voice AI layer that sits on top of existing business systems (CRM, helpdesk, shipping, ERP) and lets field reps do their admin work through natural conversation — text a request, get a shipping label back. No app to download. No dashboard to learn.
 
-**First target customer:** Full-cycle B2B Account Executives spending 70% of their time on admin instead of selling. At $100/hr effective rate, recovering 15 hours/week = $6,000/month in selling time — $500/month is a 12:1 ROI.
+On the operations side, Atomik automates the manual glue work: reading emails, creating tickets, entering orders into ERP, generating shipping labels, and tracking inventory. The ops coordinator becomes a supervisor instead of a bottleneck.
 
----
+### Why This Wins
 
-## Current State (as of 2026-02-09)
+- **For reps:** Submit orders, track shipments, request quotes — all via text/voice from the field
+- **For ops:** Eliminate manual re-keying across 4+ systems. Process requests in seconds, not hours
+- **For the business:** Real-time visibility into field inventory and order pipeline
+- **Moat:** Integration depth + AI orchestration is hard to replicate. Chat UX has zero learning curve.
 
-### What's Done
+### Design Partner #1: Shukla Medical
 
-| Component | Status | Details |
-|-----------|--------|---------|
-| **Phase 0 VM** | Complete | OpenClaw 2026.2.9 on KVM VM (100.73.250.103) |
-| **Integrations** | Complete | Slack, Discord, Gmail (Pub/Sub), Brave Search all operational |
-| **Plugins** | 6/34 loaded | memory-core, slack, discord, device-pair, phone-control, talk-voice |
-| **Security hardening** | Complete | UFW, fail2ban, SSH hardening, systemd sandboxing, auditd |
-| **Sales-rep template** | Drafted | 6 workspace files in `product/templates/sales-rep/` |
-| **Default template** | Complete | 6 workspace files in `product/templates/default/` |
-| **Atomik CLI** | Scaffolded | `init`, `health`, `workspace lint/templates` commands working |
-| **Agent team** | Complete | 17 Claude Code agents (6 execution + 11 consultant) |
-| **Strategy docs** | Consolidated | STRATEGY.md, WRAPPER_ARCHITECTURE_PLAN.md (v3, 6-consultant reviewed) |
-| **Deployment script** | Complete | `deploy-design-partner.sh` for cloud VM provisioning |
+Shukla Medical is a fast-growing orthopedic surgical extraction device company with hundreds of field reps across every US state. They sell and rent devices at ~$5K per surgery. They can't produce enough to meet demand, and their operations bottleneck is entirely human-powered.
 
-### What's Not Built Yet
+Current pain: Rep calls/emails Gary → Gmail → Freshdesk ticket → manual Epicor/Kinetic entry → manual FedEx label → email label back to rep. One person. Hundreds of reps. No self-serve. No inventory tracking.
 
-| Component | Priority | Dependency |
-|-----------|----------|------------|
-| CRM integration (HubSpot) | High | Track 2 — needed for full sales-rep value |
-| Accounting integration (QuickBooks) | Medium | Track 2 — pipeline context |
-| Web app (React dashboard) | Medium | Track 3 — control plane for reps |
-| `atomik deploy` command | High | Track 4 — port bash script to CLI |
-| `atomik workspace sync` | High | Track 4 — safe workspace deployment |
-| Workspace lint rules | Medium | Track 4 — quality enforcement |
-| Legal framework (ToS, Privacy, DPA) | High | Required before first customer |
-| Per-customer SSH keys | High | Security requirement |
-| Encrypted backups | Medium | Security requirement |
+Shukla is the design partner, not the only customer. The product is built with generic adapter patterns so it transfers to any company with field reps + back-office systems.
 
 ---
 
-## Phased Progression
+## Product Architecture: Three Layers
 
-| Phase | Timeline | Goal | Customers | Revenue | Status |
-|-------|----------|------|-----------|---------|--------|
-| **Phase 0** | Weeks 1-2 | Personal validation | 1 (Gary) | $0 | **Complete** |
-| **Phase 1a** | Weeks 3-6 | Recruit design partners + build wrapper foundation | 0 | $0 | **Next** |
-| **Phase 1b** | Weeks 7-10 | Free pilot deployments + CRM integration | 3-5 | $0 (free pilot) | Planned |
-| **Phase 1c** | Weeks 11-14 | Convert to paid + web app MVP | 3-5 | $1,500-2,500/mo | Planned |
-| **Phase 1d** | Weeks 15-18 | Polish + design partner ready | 3-5 | $1,500-2,500/mo | Planned |
-| **Phase 2** | Weeks 19-24 | Platform + self-serve | 10-20 | $5,000-10,000/mo | Future |
-| **Phase 3** | 2027 | Scale to $1M+ ARR | 100+ | $80K+/mo | Long-term |
+### Layer 1 — Rep Interface (Chat AI)
 
----
+The rep-facing product. A conversational interface (SMS, WhatsApp, or messaging platform) where reps can:
 
-## Phase 0: Personal Validation — COMPLETE
+- Request a surgical system for a case (date, hospital, system type)
+- Check order/shipment status
+- Request return shipping labels
+- Ask questions about inventory, pricing, availability
+- Submit post-surgery paperwork via photo/voice
 
-**Timeline:** Weeks 1-2 (completed 2026-02-09)
+**Key principle:** Chat IS the interface. No web app. No React dashboard. The rep never leaves their messaging app.
 
-### Achievements
+**Tech:** OpenClaw agent with tool-calling capabilities, connected to back-end systems via adapters.
 
-- [x] KVM VM rebuilt and operational (Ubuntu + Tailscale + OpenClaw)
-- [x] OpenClaw gateway running as systemd user service (port 18789)
-- [x] Slack integration configured and working (Socket Mode + bot pairing)
-- [x] Discord integration configured and working
-- [x] Gmail integration via Pub/Sub webhooks + Tailscale Funnel
-- [x] Brave Search API configured
-- [x] Security hardening applied (8-layer defense)
-- [x] Default + sales-rep workspace templates created
-- [x] Atomik CLI scaffolded (init, health, workspace commands)
-- [x] Strategy consolidated, wrapper architecture planned (v3, 6-consultant review)
-- [x] 17 Claude Code agents configured for development workflow
+### Layer 2 — Ops Automation (Pipeline AI)
 
-### Validation Criteria Met
+The operations-facing product. Automates the manual pipeline that currently requires a human coordinator:
 
-- [x] Personal assistant saves 2+ hours/day
-- [x] Workspace framework validated
-- [x] Can demonstrate 5+ different use cases
-- [x] Deployment scripts ready for Phase 1
-- [x] Design partner program documented
+1. **Ingest:** Monitor Gmail for rep requests (or receive from Layer 1 chat)
+2. **Ticket:** Create/update Freshdesk tickets automatically
+3. **Order:** Enter order data into Epicor/Kinetic ERP
+4. **Ship:** Generate FedEx shipping labels via API
+5. **Notify:** Send tracking info back to rep via their preferred channel
 
----
+**Key principle:** Human-in-the-loop by default. Ops coordinator reviews and approves until trust is established, then gradually automates.
 
-## Phase 1a: Foundation + Recruitment (Weeks 3-6)
+**Tech:** OpenClaw workflows with approval gates, API adapters for each system.
 
-**Goal:** Build the product foundation (Track 1 + Track 4) while simultaneously recruiting design partners.
+### Layer 3 — Inventory Intelligence (Future)
 
-### Two parallel workstreams
+Asset tracking for high-value field equipment:
 
-#### Workstream 1: Build (Tracks 1 + 4)
+- Which rep has which surgical system?
+- Where is it geographically?
+- When is it due back?
+- What's the utilization rate?
+- Predictive: Which systems need maintenance or are at risk of loss?
 
-**Track 1 — Sales-Rep Template Refinement:**
-- [ ] Test all 5 agent behavioral modes on Phase 0 VM:
-  - Inbox Triage (email webhook + `/triage` Slack command)
-  - Meeting Prep (`/prep [meeting]` Slack command)
-  - Follow-Up Drafter (`/followup [notes]` Slack command)
-  - Pipeline Assistant (`/pipeline` Slack command)
-  - Prospect Research (`/research [company]` Slack command)
-- [ ] Iterate prompt engineering based on real testing
-- [ ] Document which modes work at launch vs. after CRM integration
-- [ ] Validate USER.md template captures the right sales rep context
-- [ ] Interview 3-5 sales reps to validate persona and workflows
+**Key principle:** Start with manual check-in/check-out via chat. Graduate to automated tracking later.
 
-**Track 4 — Atomik CLI:**
-- [ ] Implement `atomik deploy` command (port `deploy-design-partner.sh` to Node.js)
-  - Interactive: collect customer info, select template
-  - Generate unique SSH keypair per customer
-  - Provision cloud VM (DigitalOcean)
-  - Install Node.js + OpenClaw (pinned version) + security hardening
-  - Enable required OpenClaw plugins
-  - Apply selected workspace template
-- [ ] Implement `atomik workspace sync` (safe sync protocol)
-  - Pre-sync lint check
-  - Remote backup before overwrite
-  - Diff + confirmation prompt
-  - Post-sync checksum verification
-- [ ] Enhance `atomik workspace lint` with full rule set:
-  - All 6 files present
-  - No unfilled `[PLACEHOLDER]` tokens
-  - Agent modes have required fields (trigger, plugins, status)
-  - SOUL.md has tone/verbosity/proactivity
-  - USER.md has timezone and working hours
-  - TOOLS.md references at least one integration
-- [ ] Customer JSON schema with `schemaVersion: 1`
-- [ ] All CLI operations logged to audit trail
-
-**Verification (end of Week 6):**
-1. Apply sales-rep template to Phase 0 VM
-2. Send test emails -> Inbox Triage categorizes correctly
-3. Create meeting -> Meeting Prep generates brief (web research only)
-4. `/followup` and `/research` Slack commands work
-5. `atomik init` creates `~/.atomik/` with config.json
-6. `atomik health` pings Phase 0 VM (green status)
-7. `atomik workspace lint` passes on sales-rep template, fails on incomplete template
-
-#### Workstream 2: Recruit (Design Partners)
-
-**Target:** 3-5 full-cycle B2B Account Executives from warm network
-
-- [ ] Identify 20+ prospects from warm network (former colleagues, LinkedIn)
-- [ ] Prioritize top 10 by pain point fit
-- [ ] Send personalized outreach messages
-- [ ] Conduct 30-minute screening calls (validate: repetitive tasks, willingness to pay, feedback quality)
-- [ ] Select 3-5 best-fit candidates
-- [ ] Each partner commits to:
-  - 8-week free pilot
-  - Weekly 30-min feedback calls
-  - $500/month after pilot if value proven
-
-**Qualification criteria:**
-- Repetitive admin tasks (email, CRM, meeting prep, pipeline reporting)
-- Uses email + Slack + CRM (HubSpot or Salesforce preferred)
-- Would pay $500/month for 10+ hours saved per week
-- Can articulate problems clearly (good feedback quality)
+**Tech:** Database layer + chat-based check-in/out. Hardware tracking (GPS tags) is Phase 2+.
 
 ---
 
-## Phase 1b: Pilot Deployments + Integrations (Weeks 7-10)
+## Integration Architecture
 
-**Goal:** Deploy to design partners and build CRM integration to unlock full sales-rep value.
+### Adapter Pattern
 
-### Track 2 — CRM & Accounting Integration
+Every external system connects through a generic adapter interface:
 
-- [ ] Build adapter interface + unified data model (`Deal`, `Contact`, `Activity`, `Invoice`)
-- [ ] HubSpot adapter (read-only):
-  - OAuth 2.0 authentication
-  - Read deals/opportunities (stage, amount, close date)
-  - Read contacts (name, email, company, last activity)
-  - Read activities (emails, calls, meetings logged)
-  - Search across objects
-  - Webhook for deal stage changes
-- [ ] QuickBooks adapter (read-only):
-  - Read invoice status (sent, viewed, paid, overdue)
-  - Read customer payment history
-  - Surface overdue invoices in pipeline context
-- [ ] Test CRM data flowing into Meeting Prep + Pipeline Assistant modes
-- [ ] Test accounting data surfacing in pipeline context
+```
+[Atomik Core] → [Adapter Interface] → [Specific Implementation]
+                                        ├── FreshdeskAdapter
+                                        ├── GoogleWorkspaceAdapter
+                                        ├── EpicorAdapter
+                                        ├── FedExAdapter
+                                        └── (future: Zendesk, Salesforce, UPS, etc.)
+```
 
-### Track 4 — Customer Deployments
+Each adapter implements standard operations:
+- `create(entity, data)` — Create a ticket, order, shipment, etc.
+- `read(entity, id)` — Fetch status, details
+- `update(entity, id, data)` — Modify existing records
+- `list(entity, filters)` — Search/query
+- `webhook(event)` — Handle inbound events/notifications
 
-Per-partner deployment (using `atomik deploy`):
-- [ ] Provision dedicated VM per partner (2 vCPU, 4GB RAM, DigitalOcean)
-- [ ] Install Node.js + OpenClaw (pinned version) + security hardening
-- [ ] Create dual-user access (service user `openclaw` + admin user `atomik-admin`)
-- [ ] Enable required OpenClaw plugins (memory-core, slack, gmail, workflows)
-- [ ] Configure channels (Slack, email)
-- [ ] Apply sales-rep workspace template
-- [ ] Conduct 2-hour customization session per partner
-- [ ] Conduct 1-hour training session per partner
-- [ ] Set up monitoring and weekly feedback calls
+This means swapping Freshdesk for Zendesk, or Epicor for SAP, is an adapter change — not a rewrite.
 
-### Security Prerequisites (before first deployment)
+> For infrastructure diagrams and deployment architecture, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-- [ ] Per-customer SSH keypair generation
-- [ ] Credential isolation (dual-user on customer VMs)
-- [ ] Audit logging for all CLI operations
-- [ ] OpenClaw version pinning in deploy
+### Shukla Medical Integration Map (Phase 1)
 
-### Legal Prerequisites (start in parallel)
-
-- [ ] Draft Terms of Service
-- [ ] Draft Privacy Policy (CCPA-compliant minimum)
-- [ ] Draft Data Processing Agreement
-- [ ] Draft design partner pilot agreement
-- [ ] Family attorney review begins
-
-**Verification (end of Week 10):**
-1. All 3-5 partners have working deployments
-2. Each partner uses OpenClaw 3+ times per week
-3. HubSpot OAuth flow completes, deal data syncs
-4. Meeting Prep mode includes CRM deal context
-5. Pipeline Assistant generates summary with real CRM data
-6. `atomik deploy` provisions VM with dual-user access
-7. `atomik workspace sync` follows safe sync protocol
-8. All operations logged to audit trail
+| System | Role | Integration Method | Priority |
+|---|---|---|---|
+| **Google Workspace** | Email monitoring, calendar, contacts | Google APIs (MCP server exists) | P0 — Week 1 |
+| **Freshdesk** | Helpdesk tickets, rep communication | REST API | P0 — Month 1 |
+| **Epicor/Kinetic** | ERP — orders, inventory, customers | REST API (v2) | P1 — Month 2-3 |
+| **FedEx** | Shipping labels, tracking | FedEx API (REST) | P1 — Month 2-3 |
+| **shuklamedical.com** | Existing rep dashboard (C# frontend) | NOT integrated — replaced by chat | N/A |
+| **SMS/WhatsApp** | Rep messaging channel | Twilio or WhatsApp Business API | P0 — Month 1 |
 
 ---
 
-## Phase 1c: Revenue + Web App (Weeks 11-14)
+## Phased Roadmap
 
-**Goal:** Start charging design partners and build the web app control plane.
+### Phase 0 — Foundation ✅ COMPLETE
 
-### Revenue Conversion
+**What was built:**
+- OpenClaw deployed on personal infrastructure (KVM VM, Tailscale)
+- Core agent framework operational (Claude via OpenRouter/Anthropic API)
+- Google Workspace MCP integration working
+- Brave Search integration working
+- Git-based workspace with memory system
+- Security baseline (UFW, fail2ban, auditd, encrypted credentials)
+- This workspace, AGENTS.md, SOUL.md, TOOLS.md, ARCHITECTURE.md
 
-- [ ] Send conversion emails to partners (end of free pilot)
-- [ ] Start charging $500/month
-- [ ] Set up payment collection (Stripe invoicing, manual)
-- [ ] Target: 60%+ conversion (at least 2-3 paying partners)
-
-### Track 2 — Integration Extensions
-
-- [ ] Salesforce adapter (read-only)
-- [ ] CRM write support (suggest updates, with approval)
-- [ ] Xero adapter (read-only)
-- [ ] Webhook handlers for CRM events
-- [ ] Integration testing across adapters
-
-### Track 3 — Web App MVP
-
-- [ ] Next.js project scaffolding + auth (Google OAuth)
-- [ ] Dashboard view (morning briefing):
-  - Today's meetings with prep status
-  - Urgent emails flagged by triage
-  - Deals needing attention
-  - Bot activity summary
-- [ ] Inbox triage view + approval workflow
-- [ ] Drafts view (approve/edit bot-drafted emails)
-- [ ] Pipeline view (Kanban from CRM data)
-- [ ] Atomik API layer (Express/Fastify) connecting web app to OpenClaw
-
-### Weekly Feedback Collection
-
-Every week, collect from each partner:
-- What tasks did Atomik complete successfully?
-- What tasks failed or were frustrating?
-- What new capabilities would be most valuable?
-- How many hours did Atomik save you this week?
-- Net Promoter Score
-
-**Verification (end of Week 14):**
-1. At least 2 paying customers ($1,000+ MRR)
-2. Web app dashboard shows morning briefing with real data
-3. Pipeline Kanban view displays deals from HubSpot/Salesforce
-4. Inbox view shows triaged emails with approve/reject for drafts
-5. API layer successfully connects web app to OpenClaw on VM
+**What was validated:**
+- OpenClaw is a viable platform for building AI agent products
+- MCP tool-calling pattern works for multi-system orchestration
+- Chat-first UX is natural and requires zero training
+- Nights/weekends building pace is sustainable
 
 ---
 
-## Phase 1d: Polish + Design Partner Ready (Weeks 15-18)
+### Phase 1 — Design Partner MVP
 
-**Goal:** Complete the platform, pass security review, finalize legal docs.
+**Goal:** Get Atomik Bot handling real Shukla Medical workflows end-to-end, with Gary as the ops supervisor.
 
-### Track 3 — Web App Polish
+**Success criteria:** At least 5 reps using chat to submit requests, with 80%+ processed without manual re-keying.
 
-- [ ] Settings view (visual workspace editor: SOUL.md, USER.md via UI controls)
-- [ ] Activity/audit log view
-- [ ] Real-time updates (WebSocket)
-- [ ] Mobile-responsive design
-- [ ] Error handling + loading states
+**Timeline:** 4-6 months (nights/weekends pace, ~10-15 hrs/week)
 
-### Security Blockers (all must pass)
+#### Month 1-2: Core Pipeline
 
-1. [ ] Credential isolation (dual-user, 0600 permissions)
-2. [ ] Legal framework finalized (ToS, Privacy Policy, DPA signed)
-3. [ ] Encrypted backups (daily, AES-256, S3/B2)
-4. [ ] Per-customer SSH keys (unique, quarterly rotation documented)
-5. [ ] Audit logging (append-only, weekly review procedure)
-6. [ ] Operator machine security (0700 permissions, FDE, screen lock)
-7. [ ] Safe workspace sync (lint + backup + diff + confirm + checksum)
-8. [ ] Incident response plan written
-9. [ ] OpenClaw version pinning (not `@latest`)
+**Milestone: "Email to Ticket"**
 
-### Other Deliverables
+- [ ] Gmail monitoring — detect rep requests from inbox
+- [ ] Freshdesk adapter — create tickets from parsed emails
+- [ ] Basic NLP — extract key fields (rep name, hospital, system type, date)
+- [ ] Notification — confirm ticket creation back to rep via email
+- [ ] Human review UI — Gary approves/edits before ticket is finalized
 
-- [ ] End-to-end testing: `atomik deploy` -> customer accesses web app -> bot triages email -> rep approves draft -> email sends
-- [ ] Onboarding guide for design partners
-- [ ] Demo script and walkthrough video
-- [ ] ROI case studies from partner feedback
+**Milestone: "Chat MVP"**
 
-**Gate:** All 9 security blockers must pass before accepting new customers.
+- [ ] SMS or WhatsApp channel connected (Twilio)
+- [ ] Rep can text a request in natural language
+- [ ] Bot extracts structured data, confirms with rep, creates ticket
+- [ ] Rep can ask "what's the status of my order?" and get an answer
+- [ ] Basic rep authentication (phone number → rep identity)
 
-**Verification (end of Week 18):**
-1. Complete platform: web app + bot + CRM + CLI
-2. Security hardened and legally ready
-3. `atomik health --all` shows all VMs healthy
-4. CRM data flows bidirectionally (read at launch, write with approval)
-5. Onboarding guide tested with a non-technical user
+**Key decisions at end of Month 2:**
+- Is the NLP extraction accurate enough (>80%) to save time vs manual?
+- Are reps actually using chat, or do they still call?
+- Is the Freshdesk API reliable enough for production use?
 
----
+#### Month 3-4: ERP + Shipping
 
-## Phase 2: Platform + Self-Serve (Weeks 19-24)
+**Milestone: "Order Entry"**
 
-**Prerequisite:** 2+ paying customers, clear product direction, confidence in scaling to 20+ customers.
+- [ ] Epicor/Kinetic adapter — create/read orders via API
+- [ ] Map Freshdesk ticket → Epicor order (field mapping)
+- [ ] Auto-populate Epicor from ticket data with human approval gate
+- [ ] Handle Epicor edge cases (duplicate customers, invalid SKUs)
 
-### Phase 2a: Platform Build (Weeks 19-22)
+**Milestone: "Shipping Labels"**
 
-- [ ] Multi-tenant PostgreSQL database (tenant isolation)
-- [ ] Kubernetes cluster deployment (GKE/EKS)
-- [ ] Self-serve signup and onboarding flow
-- [ ] Stripe billing integration (subscriptions + usage metering)
-- [ ] Web dashboard enhancements (team management, usage analytics)
-- [ ] Admin monitoring (Prometheus + Grafana)
+- [ ] FedEx adapter — generate shipping labels via API
+- [ ] Auto-create label when order is approved
+- [ ] Send label to rep via chat/email (PDF attachment or link)
+- [ ] Return label generation for post-surgery returns
 
-### Phase 2b: Migration (Weeks 23-24)
+**Key decisions at end of Month 4:**
+- Is the full pipeline (request → ticket → order → label) working end-to-end?
+- How much time is Gary actually saving per request?
+- Are there Epicor API limitations that block automation?
 
-- [ ] Migrate existing design partners from VMs to platform
-- [ ] Zero-downtime migration with rollback plan
-- [ ] Decommission old VMs after 30-day snapshot retention
-- [ ] Open self-serve signup to public
+#### Month 5-6: Polish + Expand
 
-### Phase 2 Success Criteria
+**Milestone: "Production Ready"**
 
-- [ ] Self-serve signup working end-to-end
-- [ ] Platform handles 10+ concurrent tenants
-- [ ] Billing integration functional in production
-- [ ] 10-20 paying customers
-- [ ] $5,000-10,000 MRR
+- [ ] Error handling and retry logic for all adapters
+- [ ] Logging and audit trail (who requested what, when, what happened)
+- [ ] Rep onboarding flow (new rep texts in, gets set up)
+- [ ] 10+ reps actively using the system
+- [ ] Gary's daily workflow reduced by 50%+
+- [ ] Basic inventory tracking via chat (rep texts "I have System X, Serial Y")
+- [ ] Metrics dashboard (request volume, processing time, error rate) — can be a simple spreadsheet
 
----
-
-## Phase 3: Scale (2027)
-
-**Prerequisite:** $100K+ ARR, product-market fit confirmed
-
-- [ ] Raise pre-seed/seed ($500K-$1M)
-- [ ] Hire 1-2 engineers + 1 SDR
-- [ ] Enterprise motion (SOC 2 Type II, SSO, HIPAA BAA)
-- [ ] Additional workspace templates (recruiting, customer success, legal)
-- [ ] Template marketplace
-- [ ] Geographic expansion (UK/EU)
-- [ ] Target: 100+ customers, $1M+ ARR
+**Key decisions at end of Phase 1:**
+- **GO/NO-GO for Phase 2.** Is there a real product here?
+- Are reps willing to pay? (Run pricing conversation with 5+ reps)
+- Can this transfer to a second customer? (Identify prospect)
+- Is Gary ready to pitch this to Shukla leadership for company-wide deal?
 
 ---
 
-## Value Delivery Timeline
+### Phase 2 — Scale (Months 7-12+)
 
-Shows when each sales-rep capability becomes available:
+**Goal:** Turn the Shukla MVP into a multi-tenant product. Acquire 2-3 more customers.
 
-| Capability | Hours Saved/Week | Available At |
-|-----------|-----------------|-------------|
-| Email triage & categorization | 5-8 hrs | Phase 1b (launch) |
-| Meeting prep & research | 3-4 hrs | Phase 1b (launch) |
-| Prospect research (on-demand) | 2-3 hrs | Phase 1b (launch) |
-| Follow-up email drafting | 2-3 hrs | Phase 1b (launch) |
-| CRM data entry suggestions | 3-5 hrs | Phase 1b (after HubSpot adapter) |
-| Pipeline reporting & summaries | 2-3 hrs | Phase 1b (after HubSpot adapter) |
-| Web dashboard & approvals | N/A (UX) | Phase 1c |
-| Visual workspace editor | N/A (UX) | Phase 1d |
-| **Total at launch (no CRM)** | **10-15 hrs** | **~$1,000-1,500/week value** |
-| **Total with CRM** | **15-23 hrs** | **~$1,500-2,300/week value** |
+> Phase 2 infrastructure (multi-tenant, scaling, Kubernetes) is covered in [ARCHITECTURE.md](ARCHITECTURE.md). This section covers product and business milestones only.
 
----
+#### Product Milestones
 
-## Investment Required
+- [ ] Multi-tenant workspace isolation (each customer gets their own agent + config)
+- [ ] Self-serve adapter configuration (connect your Freshdesk, your CRM, your shipping)
+- [ ] Admin panel for ops supervisors (approval queues, override controls)
+- [ ] Voice input (rep can leave a voice memo, AI transcribes and processes)
+- [ ] Inventory tracking Layer 3 — database-backed, with reports
+- [ ] Generic CRM adapter (Salesforce, HubSpot) for non-Epicor customers
+- [ ] Generic helpdesk adapter (Zendesk, ServiceNow) for non-Freshdesk customers
+- [ ] Generic shipping adapter (UPS, DHL) for non-FedEx customers
 
-### Phase 1 (Weeks 3-18)
-- **Infrastructure:** $50-150/month (Phase 0 VM + 3-5 partner VMs at ~$24/mo each)
-- **API costs:** $200-500/month (Anthropic, Brave Search)
-- **Tools:** $100/month (monitoring, analytics)
-- **Legal:** $1,000-3,000 one-time (family attorney review)
-- **Total:** ~$500-800/month + legal one-time
+#### Business Milestones
 
-### Phase 2 (Weeks 19-24)
-- **Infrastructure:** $500-1,000/month (Kubernetes, database, Redis)
-- **API costs:** $500-1,000/month
-- **Marketing:** $500/month (content, initial ads)
-- **Total:** ~$1,500-2,500/month
-
-### Revenue Targets
-- Week 11: First paying customer ($500 MRR)
-- Week 14: 2-3 paying customers ($1,000-1,500 MRR)
-- Week 18: 3-5 paying customers ($1,500-2,500 MRR)
-- Week 24: 10-20 customers ($5,000-10,000 MRR)
+- [ ] Shukla Medical company-wide contract (50+ reps)
+- [ ] Second design partner signed (different industry vertical)
+- [ ] Third customer (validates transferability)
+- [ ] Revenue covers infrastructure costs
+- [ ] Gary transitions from full-time Shukla employee to Atomik Bot full-time (or hybrid)
 
 ---
 
-## Risk Register
+## Pricing Model
+
+### Target Market Profile
+
+Field sales reps in industries with:
+- High-value transactions ($1K+ per deal)
+- Complex logistics (shipping, rentals, returns)
+- Mobile-first workforce (always in the field)
+- Legacy back-office systems that aren't mobile-friendly
+
+### Pricing Tiers
+
+| Tier | Price | Target | Includes |
+|---|---|---|---|
+| **Rep Seat** | $99-149/mo per rep | Individual reps or small teams | Chat interface, order submission, status tracking |
+| **Pro Seat** | $149-199/mo per rep | Reps + ops automation | Everything above + automated pipeline, shipping labels |
+| **Enterprise** | Custom (per-company) | Company-wide deployment | All features + custom integrations, dedicated support, SLA |
+
+### Pricing Logic
+
+- Reps making $500K-2M+/year in commissions. $100-200/mo is invisible.
+- ROI: If the bot saves a rep 30 min/day of admin work, that's 10+ hours/month. At $200+/hr effective rate, the bot pays for itself 10x over.
+- Company-wide: Shukla with 100+ reps at $100/rep = $10K+/mo. Cheaper than hiring two more Garys.
+
+### Phase 1 Pricing (Design Partner)
+
+- Shukla reps: **Free during beta** (first 3 months)
+- After beta: $99/mo per rep (discounted design partner rate)
+- Company-wide deal: Negotiate separately with leadership after proving value
+- Goal: 20 paying reps by end of Phase 1 = ~$2K/mo recurring
+
+---
+
+## What NOT to Build
+
+These are tempting but wrong for now:
+
+### ❌ Web Dashboard / React App
+Chat IS the interface. Reps don't want another app. Ops supervisors can use existing Freshdesk/Epicor dashboards for oversight. If we need a dashboard later, it's Phase 2+.
+
+### ❌ Custom CRM
+We integrate with existing CRMs (Epicor, Salesforce, HubSpot). We don't replace them. The value is the AI orchestration layer on top, not the data store underneath.
+
+### ❌ Mobile App
+A native mobile app means App Store review, two platforms, update cycles, downloads. SMS/WhatsApp works on every phone, requires zero installation, and reps already use it. If we build a mobile app, it's Phase 3 at the earliest.
+
+### ❌ Custom Helpdesk
+Same logic as CRM. Freshdesk, Zendesk, ServiceNow already exist. We automate the flow between them, not replace them.
+
+### ❌ Hardware / GPS Tracking
+Inventory tracking starts as a software check-in/check-out system via chat. Physical GPS tags on surgical systems are interesting but are a hardware product — different business, different skills, different timeline. Revisit only if a customer demands it and will pay for development.
+
+### ❌ AI Model Training / Fine-Tuning
+We use frontier models (Claude, GPT-4) via API. No custom model training. The moat is in integration depth and workflow design, not model weights. Fine-tuning is a distraction.
+
+### ❌ Billing / Payments Infrastructure
+Use Stripe. Don't build billing. This is a solved problem.
+
+### ❌ Multi-Language Support (Phase 1)
+English only for Phase 1. Shukla's US reps all speak English. Internationalization is Phase 2+ if we get European customers.
+
+---
+
+## Decision Points & Kill Criteria
+
+### Month 2 Checkpoint — "Is the core loop working?"
+
+| Signal | Go | Pivot | Kill |
+|---|---|---|---|
+| NLP extraction accuracy | >80% correct | 50-80% (improve prompts) | <50% (fundamentally broken) |
+| Rep adoption (beta testers) | 5+ reps using weekly | 2-4 reps, need better UX | 0-1 reps, no interest |
+| Time saved per request | >50% reduction | 20-50% (some value) | <20% (not worth it) |
+| Gary's sanity | Less stressed | Same stress, different kind | More stressed than before |
+
+### Month 4 Checkpoint — "Is the full pipeline viable?"
+
+| Signal | Go | Pivot | Kill |
+|---|---|---|---|
+| End-to-end automation | Works with approval gates | Partial — some steps manual | Can't connect to Epicor |
+| Epicor API | Functional, documented | Limited but workable | Blocked (no API access, IT won't cooperate) |
+| FedEx label generation | Automated | Semi-automated (manual steps) | API too expensive or unreliable |
+| Rep satisfaction | "This is amazing" | "It's okay" | "I'd rather just call Gary" |
+
+### Month 6 Checkpoint — "Is there a business here?"
+
+| Signal | Go to Phase 2 | Pivot | Kill the product |
+|---|---|---|---|
+| Willingness to pay | 5+ reps say "yes, take my money" | Interest but price objections | No one will pay |
+| Transferability | Identified second customer | Possible but needs work | Too Shukla-specific |
+| Gary's career | Atomik enables promotion/independence | Side income, keep day job | Not worth the effort |
+| Revenue potential | Path to $10K+/mo within 12 months | Path to $2-5K/mo | <$1K/mo ceiling |
+
+### Hard Kill Criteria (Stop Immediately If...)
+
+- **Shukla IT blocks API access** and there's no workaround. Without system access, there's no product.
+- **Legal risk:** Shukla claims IP ownership despite being built on personal time/equipment. (Mitigate: document everything, use personal devices, consult attorney before Phase 1.)
+- **OpenClaw dies or pivots** in a way that breaks the foundation. (Mitigate: architecture allows swapping the agent framework.)
+- **Gary burns out.** Health > hustle. If nights/weekends pace isn't sustainable after 2 months, slow down or stop.
+- **Better product exists.** If someone launches exactly this and it's good, don't compete — join them or pivot to a different niche.
+
+---
+
+## IP & Legal Protection
+
+This is critical given that Gary is building this while employed at Shukla Medical.
+
+### Protections in Place
+
+- [x] Built on personal time (nights/weekends)
+- [x] Built on personal equipment (personal VM, personal accounts)
+- [x] OpenClaw is open source — no proprietary Shukla technology used
+- [ ] Review employment agreement for IP assignment clauses
+- [ ] Consult startup attorney before deploying at Shukla ($500-1000, worth it)
+- [ ] Document all development timestamps (git history serves this purpose)
+- [ ] Keep Shukla data and Atomik code completely separate
+
+### IP Strategy
+
+- Atomik Bot code = Gary's IP (personal project, personal time, personal equipment)
+- Shukla-specific configuration (field mappings, workflows) = arguably gray area — keep it minimal and generic
+- Adapter pattern means the product isn't dependent on any one customer's systems
+
+---
+
+## Technical Risks & Mitigations
 
 | Risk | Likelihood | Impact | Mitigation |
-|------|------------|--------|------------|
-| Can't recruit design partners | Medium | High | Use Phase 0 as personal proof; leverage warm network; lower barrier (free pilot) |
-| Partners don't convert to paid | Medium | High | Set expectations upfront; demonstrate ROI weekly; qualify budget authority before onboarding |
-| CRM integration takes too long | Medium | Medium | Launch without CRM (still 60% value); prioritize HubSpot (easier API) |
-| Platform build delays | High | Medium | Stay on Phase 1 VMs longer; manual ops acceptable for 5-10 customers |
-| LLM cost increases | Medium | High | Multi-model support; track API costs per customer from day one |
-| Security breach | Low | Critical | 9-point security checklist; dedicated VMs (no data mixing); incident response plan |
+|---|---|---|---|
+| Epicor API is poorly documented or limited | High | High | Start with read-only. Fall back to email-to-Epicor if API blocked. |
+| Freshdesk rate limits during high volume | Medium | Medium | Queue + retry. Batch operations where possible. |
+| FedEx API costs are prohibitive | Low | High | Research pricing early. Fall back to semi-automated (pre-fill form). |
+| Reps won't adopt new workflow | Medium | High | Make it dead simple. Zero friction. If they can text, they can use it. |
+| SMS costs scale poorly (Twilio) | Medium | Low | WhatsApp Business API is cheaper at scale. Switch channels. |
+| Shukla IT is uncooperative | Medium | Critical | Build relationship first. Show value with Gmail+Freshdesk before asking for Epicor access. |
+| OpenClaw breaking changes | Low | Medium | Pin versions. Abstract the agent layer. |
+| Gary runs out of time | High | Critical | Scope ruthlessly. Ship small. Celebrate small wins. |
 
 ---
 
-## Decision Points
+## Success Metrics
 
-### Week 10: Continue building?
-- **Yes if:** 3+ design partners deployed, at least 2 showing engagement
-- **Pause if:** <2 partners, unclear value proposition
+### Phase 1 KPIs
 
-### Week 14: Start charging?
-- **Yes if:** Partners report 5+ hours saved/week, positive feedback
-- **Adjust if:** Value lower than expected (consider lower price or different vertical)
+| Metric | Target | How to Measure |
+|---|---|---|
+| Requests processed via bot | 50+/month by Month 6 | Count in Freshdesk |
+| Manual processing time saved | 50%+ reduction | Gary's time tracking |
+| Rep adoption | 10+ active reps | Unique chat users per month |
+| NLP accuracy | >85% correct extraction | Sample audit of 50 requests |
+| End-to-end automation rate | >60% of requests need no manual intervention | Approval gate bypass rate |
+| Rep satisfaction | NPS > 30 | Survey 10+ reps |
 
-### Week 18: Build platform (Phase 2)?
-- **Yes if:** 2+ paying customers, clear product direction, demand exceeds manual capacity
-- **Stay boutique if:** 0-1 paying, unclear what customers want, enjoying high-touch model
+### Business KPIs (by end of Phase 1)
 
-### Week 24: Raise funding?
-- **Yes if:** 10+ customers, growing MRR, clear path to 50+ customers
-- **Bootstrap if:** Profitable at current scale, no rush to grow
-
----
-
-## What NOT to Build (Phase 1)
-
-- No database (JSON files until 10+ customers)
-- No Stripe integration (manual invoicing for 5 customers)
-- No CI/CD pipeline (manual deploys acceptable)
-- No self-serve signup (white-glove onboarding only)
-- No marketing website yet (Carrd/Notion page for outreach)
-- No CRM write access at launch (read-only first)
-- No mobile app (web app is mobile-responsive)
-- No template marketplace (single sales-rep template first)
+| Metric | Target |
+|---|---|
+| Monthly recurring revenue | $2K+ (20 paying reps) |
+| Pipeline value | $10K+/mo (identified prospects) |
+| Second customer identified | Yes/No |
+| Shukla company-wide deal in discussion | Yes/No |
 
 ---
 
-## Files & Directories
+## Comparable Products & Positioning
 
-| Path | Purpose |
-|------|---------|
-| `product/templates/sales-rep/` | Sales-rep workspace files (6 files) |
-| `product/templates/default/` | Default generic template (6 files) |
-| `product/atomik-cli/` | Admin CLI (Node.js, v0.1.0) |
-| `atomik-cli/src/commands/` | CLI commands (init, health, workspace) |
-| `atomik-cli/src/lib/` | Config, SSH, workspace lint/templates |
-| `deploy-design-partner.sh` | Bash deployment script (to be ported to CLI) |
-| `scripts/` | VM setup, hardening, service configuration |
-| `docs/WRAPPER_ARCHITECTURE_PLAN.md` | Detailed 4-track architecture (v3) |
-| `docs/ARCHITECTURE.md` | Phase 0/1/2 infrastructure diagrams |
-| `STRATEGY.md` | Unified business strategy |
+| Company | What They Do | How We Differ |
+|---|---|---|
+| **Salesforce Field Service** | Field service management | Enterprise, expensive, not AI-native, not chat-first |
+| **ServiceMax** | Field service for medical devices | Focused on technicians, not sales reps. No chat interface. |
+| **Repsly** | Field team management | Retail-focused. Requires app download. No AI automation. |
+| **Conversica** | AI sales assistant | Lead nurturing, not operations. Doesn't touch ERP/shipping. |
+| **Custom chatbots** | Various | Dumb decision trees. No multi-system orchestration. |
+
+**Our wedge:** We're the only solution that connects chat → helpdesk → ERP → shipping in one AI-orchestrated flow. Everyone else does one piece.
 
 ---
 
-## Document History
+## Near-Term Action Items (Next 2 Weeks)
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0 | 2026-02-07 | Initial roadmap with generic phased approach |
-| 2.0 | 2026-02-09 | Major rewrite: aligned with wrapper architecture plan (v3), updated to reflect Phase 0 completion, sales-rep vertical focus, 4-track build order, current integrations state, atomik-cli scaffolding, 9-point security checklist |
+1. **Research Epicor/Kinetic REST API** — Documentation, authentication, available endpoints. Can we read/write orders? What permissions are needed?
+2. **Research Freshdesk API** — Ticket creation, custom fields, webhook support. Rate limits.
+3. **Research FedEx Developer API** — Label generation, tracking, pricing. Sandbox access.
+4. **Set up Twilio account** — SMS sandbox for testing chat interface.
+5. **Draft adapter interface spec** — Define the generic CRUD + webhook interface all adapters will implement.
+6. **Legal consultation** — Find a startup attorney. Review employment agreement. Budget $500-1000.
+7. **Talk to 3 reps informally** — Validate the chat interface concept. Would they use it? What would they text?
+
+---
+
+## Document Map
+
+This roadmap is the strategic plan. Other documents cover specific areas:
+
+| Document | Contents |
+|---|---|
+| **ROADMAP.md** (this file) | Strategy, phases, pricing, decisions, timelines |
+| **[ARCHITECTURE.md](ARCHITECTURE.md)** | Infrastructure, deployment, scaling, security, multi-tenancy |
+| **[AGENTS.md](../AGENTS.md)** | Agent configuration, workspace framework, operating modes |
+| **[SOUL.md](../SOUL.md)** | Agent personality and identity |
+| **[TOOLS.md](../TOOLS.md)** | Integration notes, SSH hosts, API keys, local config |
+| **[WORKSPACE_FRAMEWORK.md](WORKSPACE_FRAMEWORK.md)** | How workspaces become the product (multi-tenant) |
+
+---
+
+*Built nights and weekends. Shipped with conviction. — Gary & Atomik*
