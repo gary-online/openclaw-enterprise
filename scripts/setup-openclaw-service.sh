@@ -38,10 +38,11 @@ Wants=network-online.target
 [Service]
 Type=simple
 WorkingDirectory=%h/.openclaw
-ExecStart=${OPENCLAW_BIN} gateway --port 18789
+ExecStart=${OPENCLAW_BIN} gateway --port 18789 --bind loopback --tailscale serve
 Restart=on-failure
 RestartSec=5
 Environment=HOME=%h
+EnvironmentFile=%h/.openclaw/.env
 
 # Security hardening (user service compatible)
 # Note: ProtectSystem, ProtectHome, ProtectKernel*, PrivateTmp require
