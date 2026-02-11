@@ -50,7 +50,6 @@ See [STRATEGY.md](STRATEGY.md) for full strategy, pricing, competitive analysis,
 | Document | Purpose |
 |----------|---------|
 | [STRATEGY.md](STRATEGY.md) | Unified strategy, pricing, competitive analysis, projections |
-| [WORKSPACE_FRAMEWORK.md](WORKSPACE_FRAMEWORK.md) | Core product differentiator explained |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Three-phase architecture evolution |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Week-by-week implementation plan |
 | [docs/SETUP.md](docs/SETUP.md) | VM rebuild instructions |

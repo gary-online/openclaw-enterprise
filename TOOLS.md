@@ -52,7 +52,7 @@ This is Atomik's cheat sheet for Gary's infrastructure and tool configuration.
 
 - **Google Workspace** — OAuth via MCP, account: `atomik.botfather@gmail.com`
   - Gmail, Docs, Sheets, Calendar, Drive all accessible
-- **HubSpot** — MCP integration active (may not be primary CRM long-term)
+- **HubSpot** — MCP integration active (may not be primary CRM long-term; evaluating whether Freshdesk replaces this for order tracking)
 
 ## Integrations (Not Yet Configured — Atomik Bot Stack)
 
@@ -90,6 +90,15 @@ This is Atomik's cheat sheet for Gary's infrastructure and tool configuration.
 - **Needed:** Twilio account, phone number, WhatsApp Business approval, webhook endpoint
 - **Note:** This is the front door — reps text this number to submit orders
 - **Status:** ⬜ Not configured
+
+## 📚 Detailed Integration Guides
+
+For in-depth API documentation, authentication walkthroughs, and implementation notes, see:
+
+- `docs/integrations/` — Per-integration deep-dive guides
+- `docs/integrations/README.md` — Index of all integration docs and their status
+
+These guides cover field mappings, error handling, rate limits, and implementation patterns that don't belong in this cheat sheet.
 
 ---
 

@@ -1,676 +1,653 @@
 # Atomik Bot Architecture
 
-## Architecture Evolution Overview
+## Product Overview
 
-This document describes the three-phase architectural evolution of Atomik Bot, from personal development to multi-tenant SaaS platform.
+Atomik Bot is a mobile-first AI operations layer for field medical device sales reps. Instead of calling a coordinator to place orders, track shipments, or check inventory, reps text a number and the bot handles it — creating tickets, placing ERP orders, generating shipping labels, and responding with status updates.
 
-```
-Phase 0          Phase 1              Phase 2
-(Current)        (Design Partners)    (Target)
+**Design Partner:** Shukla Medical — orthopedic surgical extraction devices, hundreds of field reps, ~$5K/surgery instrument rentals.
 
-┌─────────┐      ┌─────────┐         ┌──────────────┐
-│Personal │      │One VM   │         │Multi-tenant  │
-│KVM VM   │ -->  │Per      │  -->    │Kubernetes    │
-│         │      │Customer │         │Platform      │
-└─────────┘      └─────────┘         └──────────────┘
+**The Problem:** Every order flows through a human coordinator (Gary). Reps call in, Gary enters it in the ERP, tracks shipments, updates reps. It doesn't scale. Atomik Bot automates that entire loop.
 
-Learning         Validation          Scale
-```
-
----
-
-## Phase 0: Current Architecture (Personal Development)
-
-> **Status:** VM destroyed, needs rebuild (see docs/SETUP.md)
-
-### Purpose
-Phase 0 provides a personal development environment for:
-- Learning OpenClaw configuration and capabilities
-- Testing agent definitions and workflows
-- Developing business plan and documentation
-- Experimenting with integrations safely
-
-### Infrastructure Diagram
+## Three-Layer Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                    PERSONAL DEVELOPMENT                          │
+│                        ATOMIK BOT LAYERS                         │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
-│   ┌─────────────────┐                  ┌──────────────────────┐ │
-│   │  linux-laptop   │                  │       debian         │ │
-│   │  <TAILSCALE-IP-LAPTOP>   │                  │    <TAILSCALE-IP-DEBIAN>    │ │
-│   │                 │    Tailscale     │                      │ │
-│   │  Development    │◄────────────────►│    Development       │ │
-│   │  (mobile)       │       VPN        │    (primary)         │ │
-│   │                 │                  │                      │ │
-│   │  Git clone      │                  │  Git clone           │ │
-│   │  + editing      │                  │  + VM host (KVM)     │ │
-│   └────────┬────────┘                  └──────────┬───────────┘ │
-│            │                                      │              │
-│            │         ┌──────────────┐             │              │
-│            └────────►│    GitHub    │◄────────────┘              │
-│                      │   (private)  │                            │
-│                      │              │                            │
-│                      │ gary-online/ │                            │
-│                      │ openclaw-    │                            │
-│                      │ enterprise   │                            │
-│                      └──────┬───────┘                            │
-│                             │                                    │
-│                             │ git pull                           │
-│                             ▼                                    │
-│                  ┌──────────────────────┐                       │
-│                  │     openclaw-vm      │                       │
-│                  │    <TAILSCALE-IP-VM>     │   ◄── DESTROYED       │
-│                  │    (Tailscale IP)    │   ◄── NEEDS REBUILD   │
-│                  │                      │                       │
-│                  │  KVM Virtual Machine │                       │
-│                  │  on debian host      │                       │
-│                  │                      │                       │
-│                  │  ┌────────────────┐  │                       │
-│                  │  │   OpenClaw     │  │                       │
-│                  │  │    Service     │  │                       │
-│                  │  │                │  │                       │
-│                  │  │  OpenClaw  │  │                       │
-│                  │  │   Gateway      │  │                       │
-│                  │  │                │  │                       │
-│                  │  │  Port 8080     │  │                       │
-│                  │  └────────────────┘  │                       │
-│                  │                      │                       │
-│                  │  ~/.openclaw/        │                       │
-│                  │  ├── workspace/      │◄── Synced from GitHub │
-│                  │  ├── credentials/    │◄── .env (local only)  │
-│                  │  └── logs/           │                       │
-│                  └──────────────────────┘                       │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### Components
-
-| Component | Details |
-|-----------|---------|
-| **debian Host** | Physical desktop (<TAILSCALE-IP-DEBIAN>) |
-| **KVM/libvirt** | VM hypervisor on debian |
-| **openclaw-vm** | Ubuntu VM guest, Tailscale networked |
-| **Node.js** | Runtime for OpenClaw npm package |
-| **OpenClaw Package** | openclaw (npm) |
-| **Persistent Volumes** | workspace/, credentials/, logs/ |
-| **Tailscale VPN** | Secure access from laptop/desktop |
-
-### Why This Makes Sense for Phase 0
-
-✅ **Advantages:**
-- **Isolation**: VM protects host from AI agent actions
-- **Portability**: Access from laptop while traveling
-- **Cost**: Free (runs on owned hardware)
-- **Experimentation**: Safe to break and rebuild
-- **Learning**: Understand deployment mechanics
-
-❌ **Limitations:**
-- **Not production-ready**: Single point of failure
-- **No high availability**: VM down = service down
-- **Limited access**: Only via Tailscale VPN
-- **Manual scaling**: Can't add capacity easily
-
-**Decision Rationale:** Phase 0 is about learning and preparation, not serving customers. A personal VM is perfect for rapid experimentation without cloud costs.
-
----
-
-## Phase 1: Design Partner Architecture (One VM Per Customer)
-
-> **Status:** Active deployment strategy for 3-5 design partners
-
-### Purpose
-Phase 1 validates the business model with real customers:
-- Prove value with hand-selected design partners
-- Learn customization requirements per customer
-- Test pricing and support model
-- Build case studies and testimonials
-
-### Infrastructure Diagram
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    PHASE 1: DESIGN PARTNERS                      │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│                      ┌──────────────┐                           │
-│                      │    GitHub    │                           │
-│                      │              │                           │
-│                      │ workspace-   │                           │
-│                      │ template/    │◄─── Maintained by us      │
-│                      └──────┬───────┘                           │
-│                             │                                    │
-│              ┌──────────────┼──────────────┐                    │
-│              │              │              │                    │
-│              ▼              ▼              ▼                    │
-│    ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐ │
-│    │ Customer A VM   │ │ Customer B VM   │ │ Customer C VM   │ │
-│    │                 │ │                 │ │                 │ │
-│    │ Digital Ocean   │ │ Digital Ocean   │ │    AWS EC2      │ │
-│    │ nyc3 region     │ │ sfo3 region     │ │ us-east-1       │ │
-│    │ s-2vcpu-4gb     │ │ s-2vcpu-4gb     │ │ t3.medium       │ │
-│    │                 │ │                 │ │                 │ │
-│    │ ┌─────────────┐ │ │ ┌─────────────┐ │ │ ┌─────────────┐ │ │
-│    │ │  OpenClaw   │ │ │ │  OpenClaw   │ │ │ │  OpenClaw   │ │ │
-│    │ │             │ │ │ │             │ │ │ │             │ │ │
-│    │ │ OpenClaw│ │ │ │ OpenClaw│ │ │ │ OpenClaw│ │ │
-│    │ │   Gateway   │ │ │ │   Gateway   │ │ │ │   Gateway   │ │ │
-│    │ │             │ │ │ │             │ │ │ │             │ │ │
-│    │ │ Port 18789  │ │ │ │ Port 18789  │ │ │ │ Port 18789  │ │ │
-│    │ └─────────────┘ │ │ └─────────────┘ │ │ └─────────────┘ │ │
-│    │                 │ │                 │ │                 │ │
-│    │ Workspace:      │ │ Workspace:      │ │ Workspace:      │ │
-│    │ - AGENTS.md     │ │ - AGENTS.md     │ │ - AGENTS.md     │ │
-│    │ - SOUL.md       │ │ - SOUL.md       │ │ - SOUL.md       │ │
-│    │ - IDENTITY.md   │ │ - IDENTITY.md   │ │ - IDENTITY.md   │ │
-│    │ - TOOLS.md      │ │ - TOOLS.md      │ │ - TOOLS.md      │ │
-│    │ - USER.md       │ │ - USER.md       │ │ - USER.md       │ │
-│    │                 │ │                 │ │                 │ │
-│    │ Credentials:    │ │ Credentials:    │ │ Credentials:    │ │
-│    │ - Customer's    │ │ - Customer's    │ │ - Customer's    │ │
-│    │   API keys      │ │   API keys      │ │   API keys      │ │
-│    │ - Email creds   │ │ - Email creds   │ │ - Slack creds   │ │
-│    └─────────────────┘ └─────────────────┘ └─────────────────┘ │
-│            │                   │                   │             │
-│            ▼                   ▼                   ▼             │
-│    ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐ │
-│    │   Customer A    │ │   Customer B    │ │   Customer C    │ │
-│    │   (Acme Corp)   │ │   (Beta Inc)    │ │   (Gamma LLC)   │ │
-│    │                 │ │                 │ │                 │ │
-│    │ Accesses via:   │ │ Accesses via:   │ │ Accesses via:   │ │
-│    │ - SSH           │ │ - SSH           │ │ - Slack bot     │ │
-│    │ - Direct CLI    │ │ - Email agent   │ │ - Web UI        │ │
-│    └─────────────────┘ └─────────────────┘ └─────────────────┘ │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### Components
-
-| Component | Details |
-|-----------|---------|
-| **Cloud Provider** | Digital Ocean or AWS |
-| **VM Size** | 2 vCPU, 4GB RAM (s-2vcpu-4gb / t3.medium) |
-| **OS** | Ubuntu 22.04 LTS |
-| **Node.js** | v22 LTS |
-| **OpenClaw Package** | openclaw (npm) |
-| **Service Manager** | systemd (hardened unit) |
-| **Networking** | Public IP, optional subdomain (customer.atomikbot.io) |
-| **SSL** | Let's Encrypt (manual setup initially) |
-| **Deployment** | Automated via deploy-design-partner.sh |
-
-### Deployment Automation
-
-```bash
-# Deploy new customer in ~5 minutes
-./deploy-design-partner.sh acmecorp john@acme.com digitalocean
-
-# Script automates:
-# 1. Cloud VM provisioning
-# 2. Node.js + OpenClaw installation
-# 3. VM hardening (firewall, SSH, fail2ban)
-# 4. Hardened systemd service deployment
-# 5. Workspace template initialization
-# 6. Credentials template creation
-# 7. Access instructions generation
-```
-
-### Why This Makes Sense for Phase 1
-
-✅ **Advantages:**
-- **Customer Isolation**: Each customer has dedicated resources
-- **Data Security**: No multi-tenancy, no data mixing risk
-- **Customization**: Each workspace fully customizable
-- **Simple Debugging**: Easy to SSH and troubleshoot per customer
-- **Quick Deployment**: Script handles 90% of setup
-- **Flexible Hosting**: Can use Digital Ocean or AWS
-- **Learn Requirements**: Understand real customer needs
-
-❌ **Limitations:**
-- **Manual Overhead**: Each deployment requires script run + onboarding
-- **No Resource Sharing**: Inefficient use of compute
-- **Scaling Limit**: Hard to manage beyond ~10 customers
-- **Update Complexity**: Must update each VM individually
-- **Cost**: ~$24/month per customer (2 vCPU, 4GB RAM)
-
-**Decision Rationale:** Phase 1 is about validation, not scale. We need:
-1. **3-5 design partners** maximum (manageable)
-2. **Deep customization** per customer (learn use cases)
-3. **Fast deployment** (minutes, not days)
-4. **Low risk** (isolated failures don't affect others)
-5. **Rapid iteration** (easy to update individual customers)
-
-One VM per customer achieves all goals. We sacrifice efficiency for learning.
-
----
-
-## Phase 2: Target Architecture (Multi-Tenant Kubernetes)
-
-> **Status:** Future target after design partner validation (6-12 months)
-
-### Purpose
-Phase 2 enables true SaaS scale:
-- Serve 100+ customers efficiently
-- Automated onboarding and billing
-- High availability and disaster recovery
-- Operational efficiency and cost optimization
-
-### Infrastructure Diagram
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    PHASE 2: KUBERNETES PLATFORM                  │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│                        ┌──────────────┐                         │
-│                        │   Internet   │                         │
-│                        └──────┬───────┘                         │
-│                               │                                  │
-│                               ▼                                  │
-│                    ┌────────────────────┐                       │
-│                    │   Load Balancer    │                       │
-│                    │   (Cloud LB)       │                       │
-│                    │   - SSL Termination│                       │
-│                    │   - DDoS Protection│                       │
-│                    └────────┬───────────┘                       │
-│                             │                                    │
-│                             ▼                                    │
-│              ┌──────────────────────────────┐                   │
-│              │   Kubernetes Cluster (GKE)   │                   │
-│              ├──────────────────────────────┤                   │
-│              │                              │                   │
-│              │  ┌────────────────────────┐  │                   │
-│              │  │   Ingress Controller   │  │                   │
-│              │  │   (nginx/Traefik)      │  │                   │
-│              │  └───────────┬────────────┘  │                   │
-│              │              │               │                   │
-│              │  ┌───────────┴───────────┐   │                   │
-│              │  │                       │   │                   │
-│              │  ▼                       ▼   │                   │
-│              │  ┌──────────────┐  ┌──────────────┐             │
-│              │  │ Namespace A  │  │ Namespace B  │  ...        │
-│              │  │ (Customer A) │  │ (Customer B) │             │
-│              │  ├──────────────┤  ├──────────────┤             │
-│              │  │              │  │              │             │
-│              │  │ ┌──────────┐ │  │ ┌──────────┐ │             │
-│              │  │ │OpenClaw  │ │  │ │OpenClaw  │ │             │
-│              │  │ │  Pod     │ │  │ │  Pod     │ │             │
-│              │  │ │          │ │  │ │          │ │             │
-│              │  │ │ 2 vCPU   │ │  │ │ 2 vCPU   │ │             │
-│              │  │ │ 4GB RAM  │ │  │ │ 4GB RAM  │ │             │
-│              │  │ └────┬─────┘ │  │ └────┬─────┘ │             │
-│              │  │      │       │  │      │       │             │
-│              │  │      ▼       │  │      ▼       │             │
-│              │  │ ┌──────────┐ │  │ ┌──────────┐ │             │
-│              │  │ │Workspace │ │  │ │Workspace │ │             │
-│              │  │ │PVC       │ │  │ │PVC       │ │             │
-│              │  │ │          │ │  │ │          │ │             │
-│              │  │ │ConfigMaps│ │  │ │ConfigMaps│ │             │
-│              │  │ │Secrets   │ │  │ │Secrets   │ │             │
-│              │  │ └──────────┘ │  │ └──────────┘ │             │
-│              │  └──────────────┘  └──────────────┘             │
-│              │                                                  │
-│              │  ┌────────────────────────────┐                 │
-│              │  │   Shared Services          │                 │
-│              │  ├────────────────────────────┤                 │
-│              │  │ - PostgreSQL (metadata)    │                 │
-│              │  │ - Redis (caching/queues)   │                 │
-│              │  │ - Prometheus (monitoring)  │                 │
-│              │  │ - Grafana (dashboards)     │                 │
-│              │  │ - FluentD (log aggregation)│                 │
-│              │  └────────────────────────────┘                 │
-│              │                                                  │
-│              └──────────────────────────────────────────────────┘
+│  Layer 1: REP-FACING CHAT INTERFACE                             │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │  WhatsApp / SMS  ←→  Twilio  ←→  OpenClaw Agent          │  │
+│  │                                                           │  │
+│  │  "I need a set of K-wires sent to Dr. Patel at            │  │
+│  │   Memorial Hospital for Thursday's surgery"               │  │
+│  └───────────────────────────────────────────────────────────┘  │
 │                              │                                   │
-│                              ▼                                   │
-│                   ┌────────────────────┐                        │
-│                   │  Persistent Storage│                        │
-│                   │  (Cloud Volumes)   │                        │
-│                   │                    │                        │
-│                   │ - Workspace data   │                        │
-│                   │ - Customer configs │                        │
-│                   │ - Logs             │                        │
-│                   └────────────────────┘                        │
+│  Layer 2: OPS AUTOMATION PIPELINE                               │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │  Gmail → Freshdesk ticket → Epicor/Kinetic order →        │  │
+│  │  FedEx label → Google Calendar → Status back to rep       │  │
+│  └───────────────────────────────────────────────────────────┘  │
+│                              │                                   │
+│  Layer 3: INVENTORY & ASSET TRACKING (Future)                   │
+│  ┌───────────────────────────────────────────────────────────┐  │
+│  │  Kit locations, consignment tracking, utilization          │  │
+│  │  analytics, reorder triggers, par level management        │  │
+│  └───────────────────────────────────────────────────────────┘  │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘
+```
 
-External Services:
-┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-│ Auth0/Okta      │  │ Stripe/Billing  │  │ Sentry/Alerts   │
-│ (Authentication)│  │ (Payments)      │  │ (Error Tracking)│
-└─────────────────┘  └─────────────────┘  └─────────────────┘
+## Architecture Evolution
+
+```
+Phase 0              Phase 1                   Phase 2
+(COMPLETE)           (Next)                    (Future)
+
+┌──────────────┐     ┌──────────────────┐      ┌──────────────────┐
+│ Gary's VM    │     │ One VM, Shukla   │      │ Multi-tenant     │
+│ Dev env +    │ --> │ reps live,       │ -->  │ platform for     │
+│ integration  │     │ adapter layer    │      │ other med device │
+│ scaffolding  │     │ to existing sys  │      │ companies        │
+└──────────────┘     └──────────────────┘      └──────────────────┘
+
+Prove workflow       Deploy with reps          Package & sell
+```
+
+---
+
+## End-to-End Data Flow
+
+```
+┌──────────┐    ┌─────────┐    ┌───────────────────────────────────────┐
+│ Field    │    │         │    │           ATOMIK BOT (OpenClaw)        │
+│ Sales    │    │ Twilio  │    │                                       │
+│ Rep      │    │         │    │  ┌─────────────┐                     │
+│          │    │ WhatsApp│    │  │  NLU Layer  │  Parse intent:      │
+│ "Ship    ├───►│ /SMS    ├───►│  │  (Claude)   │  order, track,     │
+│  K-wires │    │ Gateway │    │  │             │  status, cancel     │
+│  to Dr.  │    │         │    │  └──────┬──────┘                     │
+│  Patel   │    │         │    │         │                            │
+│  for     │    │         │    │         ▼                            │
+│  Thurs"  │    │         │    │  ┌──────────────┐                   │
+│          │    │         │    │  │ Adapter Layer │                   │
+│          │    │         │    │  │              │                    │
+│          │    │         │    │  │  ┌─────────┐ │  Create ticket    │
+│          │    │         │    │  │  │Freshdesk├─┼──► #ORD-4521      │
+│          │    │         │    │  │  └─────────┘ │                    │
+│          │    │         │    │  │              │                    │
+│          │    │         │    │  │  ┌─────────┐ │  Sales order      │
+│          │    │         │    │  │  │Epicor/  ├─┼──► SO-88712       │
+│          │    │         │    │  │  │Kinetic  │ │                    │
+│          │    │         │    │  │  └─────────┘ │                    │
+│          │    │         │    │  │              │                    │
+│          │    │         │    │  │  ┌─────────┐ │  Shipping label   │
+│          │    │         │    │  │  │ FedEx   ├─┼──► 7749 0123 4567 │
+│          │    │         │    │  │  └─────────┘ │                    │
+│          │    │         │    │  │              │                    │
+│          │    │         │    │  │  ┌─────────┐ │  Confirmation     │
+│          │    │         │    │  │  │ Google  ├─┼──► email + cal    │
+│          │    │         │    │  │  │Workspace│ │                    │
+│          │    │         │    │  │  └─────────┘ │                    │
+│          │    │         │    │  └──────────────┘                   │
+│          │    │         │    │         │                            │
+│          │    │         │    │         ▼                            │
+│          │    │         │    │  ┌──────────────┐                   │
+│          │    │         │    │  │  Response    │                   │
+│  ✅ Got  │    │         │    │  │  Composer    │                   │
+│  it! K-  │◄──┤         │◄───┤  │              │                   │
+│  wire set│    │         │    │  │ "✅ Order    │                   │
+│  ships   │    │         │    │  │  confirmed.  │                   │
+│  Wed AM  │    │         │    │  │  Ships Wed   │                   │
+│  FedEx   │    │         │    │  │  AM. FedEx   │                   │
+│  7749..  │    │         │    │  │  7749..."    │                   │
+└──────────┘    └─────────┘    └───────────────────────────────────────┘
+```
+
+---
+
+## Adapter Architecture
+
+Every external system connects through a generic adapter interface. This is what makes Atomik Bot portable across medical device companies — swap the adapters, keep the workflow.
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│                      ADAPTER INTERFACE                            │
+│                                                                  │
+│  Every adapter implements:                                       │
+│  ┌────────────────────────────────────────────────────────────┐  │
+│  │  interface Adapter {                                       │  │
+│  │    connect():    Promise<void>        // auth + init       │  │
+│  │    healthCheck(): Promise<boolean>    // is service up?    │  │
+│  │    disconnect():  Promise<void>       // cleanup           │  │
+│  │  }                                                         │  │
+│  └────────────────────────────────────────────────────────────┘  │
+│                                                                  │
+│  Domain-specific interfaces extend it:                           │
+│                                                                  │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
+│  │TicketAdapter │  │ ERPAdapter   │  │ShippingAdapter│          │
+│  ├──────────────┤  ├──────────────┤  ├──────────────┤          │
+│  │createTicket()│  │createOrder() │  │createLabel() │          │
+│  │updateTicket()│  │getInventory()│  │getTracking() │          │
+│  │getTicket()   │  │getPricing()  │  │cancelShip()  │          │
+│  │addNote()     │  │checkStock()  │  │getRate()     │          │
+│  │resolve()     │  │updateOrder() │  │              │          │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘          │
+│         │                 │                 │                    │
+│         ▼                 ▼                 ▼                    │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
+│  │  Freshdesk   │  │   Epicor/    │  │    FedEx     │          │
+│  │  Adapter     │  │   Kinetic    │  │   Adapter    │          │
+│  │              │  │   Adapter    │  │              │          │
+│  │ REST API v2  │  │ REST/OData   │  │ OAuth2 REST  │          │
+│  └──────────────┘  └──────────────┘  └──────────────┘          │
+│                                                                  │
+│  Phase 2 — same interface, different implementations:            │
+│                                                                  │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
+│  │  Zendesk     │  │    SAP       │  │    UPS       │          │
+│  │  Adapter     │  │   Adapter    │  │   Adapter    │          │
+│  └──────────────┘  └──────────────┘  └──────────────┘          │
+│                                                                  │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
+│  │  Salesforce   │  │  NetSuite   │  │   DHL        │          │
+│  │  Adapter     │  │   Adapter    │  │   Adapter    │          │
+│  └──────────────┘  └──────────────┘  └──────────────┘          │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### Adapter Configuration (per tenant)
+
+```yaml
+# adapters.yaml — Shukla Medical
+ticketing:
+  provider: freshdesk
+  domain: shukla.freshdesk.com
+  api_key: ${FRESHDESK_API_KEY}
+  custom_fields:
+    surgeon_name: cf_surgeon
+    hospital: cf_facility
+    product_set: cf_instrument_set
+    surgery_date: cf_procedure_date
+
+erp:
+  provider: epicor-kinetic
+  base_url: ${EPICOR_BASE_URL}
+  company: SHUKLA
+  auth: oauth2
+  mappings:
+    product_catalog: BAQ_InstrumentSets
+    pricing: BAQ_RentalPricing
+    inventory: BAQ_KitAvailability
+
+shipping:
+  provider: fedex
+  account_number: ${FEDEX_ACCOUNT}
+  auth: oauth2
+  defaults:
+    service_type: FEDEX_2_DAY
+    package_type: FEDEX_BOX
+    shipper_address: shukla_warehouse_nj
+
+chat:
+  provider: twilio
+  account_sid: ${TWILIO_SID}
+  channels:
+    - whatsapp
+    - sms
+  phone_number: ${TWILIO_PHONE}
+```
+
+---
+
+## Phase 0: Development Environment (COMPLETE)
+
+> **Status:** ✅ Live and running. Gary's personal assistant + integration scaffolding.
+
+### Purpose
+Phase 0 is the foundation:
+- OpenClaw running as Gary's AI co-founder and daily work assistant
+- Integration scaffolding being built against Shukla's real systems
+- Eating our own dog food — every workflow Gary automates for himself becomes a product feature
+- Google Workspace integration live (Gmail, Docs, Sheets, Calendar)
+
+### Infrastructure
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    PHASE 0: GARY'S DEV ENVIRONMENT               │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│   ┌─────────────────────┐          ┌──────────────────────┐     │
+│   │     debian host     │          │    GitHub (private)  │     │
+│   │                     │          │    gary-online/      │     │
+│   │  KVM hypervisor     │          │    openclaw-         │     │
+│   │  Tailscale VPN      │◄────────►│    enterprise        │     │
+│   │  Primary dev box    │   sync   │                      │     │
+│   │                     │          └──────────────────────┘     │
+│   └──────────┬──────────┘                                       │
+│              │ KVM guest                                         │
+│              ▼                                                   │
+│   ┌──────────────────────────┐                                  │
+│   │      openclaw-vm         │                                  │
+│   │   Ubuntu, Tailscale IP   │                                  │
+│   │                          │                                  │
+│   │   ┌──────────────────┐   │     ┌─────────────────────────┐ │
+│   │   │  OpenClaw Gateway│   │     │   External Services     │ │
+│   │   │  Port 18789      │   │     │                         │ │
+│   │   │  systemd service │   │────►│  Google Workspace (✅)  │ │
+│   │   │  Node.js 22      │   │     │  HubSpot CRM (✅)       │ │
+│   │   └──────────────────┘   │     │  Brave Search (✅)      │ │
+│   │                          │     │  Freshdesk (⬜ next)    │ │
+│   │   ~/.openclaw/           │     │  Epicor/Kinetic (⬜)    │ │
+│   │   ├── workspace/         │     │  FedEx (⬜)             │ │
+│   │   ├── credentials/.env   │     │  Twilio (⬜)            │ │
+│   │   └── logs/              │     └─────────────────────────┘ │
+│   └──────────────────────────┘                                  │
+│                                                                  │
+│   Access: Tailscale VPN only (SSH + web UI via tunnel)          │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
 ### Components
 
 | Component | Details |
 |-----------|---------|
-| **Orchestration** | Kubernetes (GKE, EKS, or AKS) |
-| **Node Pool** | Auto-scaling 3-20 nodes |
-| **Per-Customer Pod** | Atomik Bot instance with resource limits |
-| **Namespace Isolation** | One namespace per customer |
-| **Storage** | Persistent Volume Claims (PVC) for workspaces |
-| **Secrets Management** | Kubernetes Secrets + Vault integration |
-| **Monitoring** | Prometheus + Grafana |
-| **Logging** | FluentD + ElasticSearch |
-| **Ingress** | nginx-ingress or Traefik |
-| **Load Balancer** | Cloud provider LB (auto-scaling) |
-| **Database** | Managed PostgreSQL for metadata |
-| **Caching** | Managed Redis for sessions/queues |
+| **debian host** | Physical desktop, KVM hypervisor |
+| **openclaw-vm** | Ubuntu KVM guest, Tailscale networked |
+| **Node.js 22** | Runtime for OpenClaw |
+| **OpenClaw Gateway** | systemd user service, port 18789 |
+| **Security** | UFW + fail2ban + auditd + SSH key-only |
+| **Access** | Tailscale VPN → SSH tunnel → web UI |
+| **Cost** | $0/month (owned hardware) |
 
-### Deployment Automation
+---
 
-```bash
-# Fully automated customer provisioning
-curl -X POST https://api.atomikbot.io/v1/customers \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -d '{
-    "name": "acmecorp",
-    "email": "john@acme.com",
-    "plan": "standard",
-    "workspace_template": "default"
-  }'
+## Phase 1: Shukla Medical Deployment
 
-# API automates:
-# 1. Namespace creation
-# 2. Workspace PVC provisioning
-# 3. ConfigMap/Secret creation
-# 4. Pod deployment
-# 5. Ingress rule addition
-# 6. Monitoring/alerting setup
-# 7. Customer portal access
-# 8. Billing system integration
+> **Status:** Next — deploy with real reps on one VM with adapter layer
+
+### Purpose
+Phase 1 proves the product works with real field reps:
+- Same VM, add Twilio webhook endpoint for inbound rep messages
+- Build and connect adapters to Shukla's existing Freshdesk, Epicor, and FedEx accounts
+- Onboard 5-10 reps for alpha testing
+- Gary stays in the loop as human-in-the-middle initially (approve orders before they hit ERP)
+
+### Infrastructure
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    PHASE 1: SHUKLA MEDICAL LIVE                  │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌────────────┐                                                 │
+│  │ Rep phones │ (WhatsApp / SMS)                                │
+│  │ in field   │                                                 │
+│  └─────┬──────┘                                                 │
+│        │                                                         │
+│        ▼                                                         │
+│  ┌────────────┐     webhook      ┌────────────────────────────┐ │
+│  │   Twilio   ├─────────────────►│    Cloud VM (or same VM)   │ │
+│  │  WhatsApp  │                  │    with public endpoint    │ │
+│  │  + SMS     │◄─────────────────┤                            │ │
+│  └────────────┘     response     │  ┌──────────────────────┐  │ │
+│                                  │  │   OpenClaw Gateway   │  │ │
+│                                  │  │                      │  │ │
+│                                  │  │  ┌────────────────┐  │  │ │
+│                                  │  │  │ Twilio Adapter │  │  │ │
+│                                  │  │  │ (inbound/out)  │  │  │ │
+│                                  │  │  └────────────────┘  │  │ │
+│                                  │  │                      │  │ │
+│                                  │  │  ┌────────────────┐  │  │ │
+│                                  │  │  │ Freshdesk      │  │  │ │
+│                                  │  │  │ Adapter        │──┼──┼─► Shukla Freshdesk
+│                                  │  │  └────────────────┘  │  │ │
+│                                  │  │                      │  │ │
+│                                  │  │  ┌────────────────┐  │  │ │
+│                                  │  │  │ Epicor/Kinetic │  │  │ │
+│                                  │  │  │ Adapter        │──┼──┼─► Shukla ERP
+│                                  │  │  └────────────────┘  │  │ │
+│                                  │  │                      │  │ │
+│                                  │  │  ┌────────────────┐  │  │ │
+│                                  │  │  │ FedEx Adapter  │  │  │ │
+│                                  │  │  │                │──┼──┼─► FedEx API
+│                                  │  │  └────────────────┘  │  │ │
+│                                  │  │                      │  │ │
+│                                  │  │  ┌────────────────┐  │  │ │
+│                                  │  │  │ Google         │  │  │ │
+│                                  │  │  │ Workspace      │──┼──┼─► Gmail, Calendar
+│                                  │  │  └────────────────┘  │  │ │
+│                                  │  └──────────────────────┘  │ │
+│                                  │                            │ │
+│                                  │  ┌──────────────────────┐  │ │
+│                                  │  │  Human-in-the-loop   │  │ │
+│                                  │  │  Gary gets Slack/SMS  │  │ │
+│                                  │  │  approval request     │  │ │
+│                                  │  │  before ERP write     │  │ │
+│                                  │  └──────────────────────┘  │ │
+│                                  └────────────────────────────┘ │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-### Why This Makes Sense for Phase 2
+### Phase 1 Components
+
+| Component | Details |
+|-----------|---------|
+| **Compute** | Cloud VM (DigitalOcean 2 vCPU / 4GB) or upgraded current VM with public endpoint |
+| **Chat Gateway** | Twilio (WhatsApp Business + SMS), webhook to OpenClaw |
+| **Ticketing** | Freshdesk REST API v2 (Shukla's existing instance) |
+| **ERP** | Epicor/Kinetic REST API (Shukla's existing cloud instance) |
+| **Shipping** | FedEx REST API (Shukla's shipper account) |
+| **Email/Calendar** | Google Workspace (confirmations, scheduling) |
+| **AI/Orchestration** | OpenClaw + Claude (intent parsing, workflow routing) |
+| **Approval Flow** | Human-in-the-loop via SMS/Slack for ERP writes (initial safety net) |
+| **SSL** | Let's Encrypt (required for Twilio webhooks) |
+| **Monthly cost** | ~$24 VM + ~$20 Twilio + API model costs |
+
+### Phase 1 Order Flow (Detailed)
+
+```
+1. Rep texts: "Need hip extraction set for Dr. Chen, Valley General, next Tuesday"
+                    │
+2. Twilio webhook ──► OpenClaw receives message
+                    │
+3. NLU (Claude) ────► Parse: {
+                    │    intent: "new_order",
+                    │    product: "hip extraction set",
+                    │    surgeon: "Dr. Chen",
+                    │    facility: "Valley General Hospital",
+                    │    date: "next Tuesday"
+                    │  }
+                    │
+4. Validation ──────► Check: Is rep authorized? Product exists?
+                    │         Inventory available? Date valid?
+                    │
+5. Freshdesk ───────► Create ticket #ORD-4521
+                    │  Fields: rep, surgeon, facility, product, date
+                    │
+6. Approval ────────► Gary gets: "New order from Mike R. —
+                    │  hip extraction set → Valley General, Tue.
+                    │  Approve? [Y/N]"
+                    │
+7. Gary approves ───► Epicor/Kinetic: Create sales order SO-88712
+                    │
+8. FedEx ───────────► Generate label, schedule pickup
+                    │  Tracking: 7749 0123 4567
+                    │
+9. Confirmation ────► Email to hospital surgical coordinator
+                    │  Calendar hold for surgery date
+                    │
+10. Rep gets text ──► "✅ Confirmed: Hip extraction set ships
+                       Mon AM to Valley General. FedEx 7749...
+                       Surgery: Tue with Dr. Chen."
+```
+
+### Why Phase 1 Works on One VM
 
 ✅ **Advantages:**
-- **True Scale**: Serve 100s-1000s of customers
-- **Resource Efficiency**: Bin-packing, auto-scaling
-- **Operational Excellence**: Centralized monitoring, logging, updates
-- **High Availability**: Pod auto-restart, multi-zone deployment
-- **Cost Optimization**: Share control plane, automated scaling
-- **Automated Onboarding**: API-driven provisioning
-- **Unified Updates**: Roll out new OpenClaw versions centrally
-- **Security**: Network policies, pod isolation, secrets management
+- **Low latency to Shukla systems**: Adapters connect directly to their existing tools
+- **Gary stays in control**: Human approval before ERP writes during alpha
+- **Single codebase**: No multi-tenant complexity yet
+- **Fast iteration**: SSH in, fix adapter, restart, done
+- **Shukla pays nothing extra**: Uses their existing Freshdesk/Epicor/FedEx
 
 ❌ **Limitations:**
-- **Complexity**: Requires Kubernetes expertise
-- **Initial Cost**: Higher baseline infrastructure cost
-- **Over-engineering for Phase 1**: Wasted effort if business doesn't validate
-
-**Decision Rationale:** Phase 2 is only justified AFTER:
-1. ✅ Design partners prove business model works
-2. ✅ Customer demand exceeds manual deployment capacity (~10 customers)
-3. ✅ Revenue justifies infrastructure investment (~$100k+ ARR)
-4. ✅ Workspace framework stabilizes (no major breaking changes)
-
-**Transition Trigger:** When we have 8-10 customers and 2-3 in sales pipeline, start Phase 2 migration.
+- **Single point of failure**: VM down = bot offline (acceptable for alpha)
+- **Not multi-tenant**: One company only
+- **Manual deployment**: Gary deploys everything himself
 
 ---
 
-## Security Model Across Phases
+## Phase 2: Multi-Tenant Platform
 
-### Phase 0: Personal Development
+> **Status:** Future — after Shukla validation, 6-12 months out
 
-```
-Security Layers:
-┌────────────────────────────────────┐
-│ 1. Tailscale VPN                  │ Encrypted access only
-├────────────────────────────────────┤
-│ 2. VM Isolation (KVM)             │ Protect host system
-├────────────────────────────────────┤
-│ 3. UFW Firewall                   │ SSH from Tailscale only
-├────────────────────────────────────┤
-│ 4. SSH Hardening                  │ Key-only, MaxAuthTries 3
-├────────────────────────────────────┤
-│ 5. fail2ban                       │ Brute-force protection
-├────────────────────────────────────┤
-│ 6. systemd Sandboxing             │ ProtectSystem, NoNewPrivileges
-├────────────────────────────────────┤
-│ 7. Audit Logging (auditd)        │ Monitor credential access
-├────────────────────────────────────┤
-│ 8. Git Secrets (.gitignore)       │ No credentials in repo
-└────────────────────────────────────┘
-```
+### Purpose
+Phase 2 packages the proven Shukla workflow for other medical device companies:
+- Each company gets isolated instance with their own adapter config
+- Self-service onboarding (connect your Freshdesk/ERP/shipping)
+- Company-specific product catalogs, pricing rules, approval workflows
+- Shared infrastructure, isolated data
 
-### Phase 1: Design Partners
+### Infrastructure
 
 ```
-Security Layers:
-┌────────────────────────────────────┐
-│ 1. Cloud Firewall (UFW)           │ Only ports 22, 443, 80
-├────────────────────────────────────┤
-│ 2. SSH Hardening                  │ Key-only, no root, MaxAuthTries 3
-├────────────────────────────────────┤
-│ 3. fail2ban                       │ Brute-force protection
-├────────────────────────────────────┤
-│ 4. VM Isolation                    │ Per-customer VM
-├────────────────────────────────────┤
-│ 5. systemd Sandboxing             │ Hardened service unit
-├────────────────────────────────────┤
-│ 6. Customer-owned Credentials     │ Never see their API keys
-├────────────────────────────────────┤
-│ 7. Dedicated VM                   │ No resource sharing
-└────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                    PHASE 2: MULTI-TENANT PLATFORM                │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐          │
+│  │ Shukla reps  │  │ Stryker reps │  │ Zimmer reps  │  ...     │
+│  │ (WhatsApp)   │  │ (SMS)        │  │ (WhatsApp)   │          │
+│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘          │
+│         │                 │                 │                    │
+│         └────────────┬────┴────────┬────────┘                   │
+│                      ▼             ▼                             │
+│               ┌──────────────────────────┐                      │
+│               │    Twilio Router         │                      │
+│               │  (routes by phone #)     │                      │
+│               └────────────┬─────────────┘                      │
+│                            │                                     │
+│              ┌─────────────┼─────────────┐                      │
+│              ▼             ▼             ▼                       │
+│  ┌────────────────┐ ┌────────────────┐ ┌────────────────┐      │
+│  │  Shukla        │ │  Customer B    │ │  Customer C    │      │
+│  │  Instance      │ │  Instance      │ │  Instance      │      │
+│  │                │ │                │ │                │      │
+│  │ adapters.yaml: │ │ adapters.yaml: │ │ adapters.yaml: │      │
+│  │  Freshdesk     │ │  Zendesk       │ │  Salesforce    │      │
+│  │  Epicor        │ │  SAP           │ │  NetSuite      │      │
+│  │  FedEx         │ │  UPS           │ │  FedEx         │      │
+│  │                │ │                │ │                │      │
+│  │ product_catalog│ │ product_catalog│ │ product_catalog│      │
+│  │ pricing_rules  │ │ pricing_rules  │ │ pricing_rules  │      │
+│  │ approval_flow  │ │ approval_flow  │ │ approval_flow  │      │
+│  └────────────────┘ └────────────────┘ └────────────────┘      │
+│                                                                  │
+│  Shared Services:                                               │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │ PostgreSQL (tenant metadata) │ Redis (session/queue)     │   │
+│  │ Prometheus + Grafana         │ Centralized logging       │   │
+│  │ Billing (Stripe)             │ Admin dashboard           │   │
+│  └──────────────────────────────────────────────────────────┘   │
+│                                                                  │
+│  Deployment: Container-per-tenant (Docker Compose or K8s)       │
+│  Each tenant = isolated OpenClaw instance + adapter config      │
+│  Shared infra = DB, monitoring, billing                         │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
-### Phase 2: Kubernetes Platform
+### Phase 2 — What Changes
+
+| Aspect | Phase 1 (Shukla only) | Phase 2 (Multi-tenant) |
+|--------|----------------------|----------------------|
+| **Tenants** | 1 | 10-100+ |
+| **Adapters** | Freshdesk + Epicor + FedEx | Pluggable per tenant |
+| **Product catalog** | Hardcoded Shukla products | Per-tenant config |
+| **Deployment** | Single VM, manual | Container orchestration |
+| **Onboarding** | Gary does it | Self-service portal |
+| **Billing** | Invoice | Stripe subscription |
+| **Monitoring** | journalctl | Prometheus + Grafana |
+
+### Phase 2 Transition Triggers
+
+Don't build Phase 2 until ALL of these are true:
+1. ✅ Shukla reps actively using the bot (not just testing)
+2. ✅ At least 2 other med device companies want in
+3. ✅ Adapter interface is stable (no breaking changes for 30+ days)
+4. ✅ Revenue from Shukla covers infrastructure costs
+5. ✅ Gary can't keep up with manual onboarding requests
+
+---
+
+## Security Model
+
+### HIPAA-Adjacent Considerations
+
+Atomik Bot handles medical device logistics, not patient health records (PHI). However, the data is HIPAA-adjacent — surgeon names, hospital info, surgery schedules, and patient-adjacent logistics. We treat it with near-HIPAA rigor.
 
 ```
-Security Layers:
-┌────────────────────────────────────┐
-│ 1. Cloud Load Balancer + WAF      │ DDoS protection
-├────────────────────────────────────┤
-│ 2. Ingress TLS Termination        │ End-to-end encryption
-├────────────────────────────────────┤
-│ 3. Network Policies               │ Namespace isolation
-├────────────────────────────────────┤
-│ 4. RBAC + Service Accounts        │ Least-privilege access
-├────────────────────────────────────┤
-│ 5. Secrets Management (Vault)     │ Encrypted at rest
-├────────────────────────────────────┤
-│ 6. Pod Security Policies          │ Prevent privilege escalation
-├────────────────────────────────────┤
-│ 7. Runtime Security (Falco)       │ Detect anomalies
-└────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────┐
+│                    SECURITY MODEL                               │
+├────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  DATA CLASSIFICATION                                           │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │  HIGH: Surgeon names, hospital, surgery dates          │    │
+│  │        (could identify patients indirectly)            │    │
+│  │  MEDIUM: Product catalog, pricing, rep assignments     │    │
+│  │  LOW: Order status, tracking numbers, shipment ETAs    │    │
+│  └────────────────────────────────────────────────────────┘    │
+│                                                                 │
+│  ENCRYPTION                                                    │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │  In transit: TLS 1.2+ everywhere (Twilio, APIs, SSH)   │    │
+│  │  At rest: Encrypted VM disk, encrypted credentials     │    │
+│  │  Secrets: .env file with 600 perms, never in git       │    │
+│  └────────────────────────────────────────────────────────┘    │
+│                                                                 │
+│  ACCESS CONTROL                                                │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │  Phase 0-1: Tailscale VPN + SSH key-only               │    │
+│  │  Rep auth: Twilio sender ID → verified rep roster      │    │
+│  │  API creds: Per-service, minimum required scopes       │    │
+│  │  Admin: Gary only (Phase 1), role-based (Phase 2)      │    │
+│  └────────────────────────────────────────────────────────┘    │
+│                                                                 │
+│  AUDIT & LOGGING                                               │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │  Every order action logged with timestamp + actor       │    │
+│  │  Freshdesk ticket = audit trail for each order          │    │
+│  │  auditd monitors credential file access                 │    │
+│  │  Twilio logs all message history                        │    │
+│  └────────────────────────────────────────────────────────┘    │
+│                                                                 │
+│  NETWORK SECURITY (Phase 0-1)                                  │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │  UFW: SSH from Tailscale only, 443 for webhooks         │    │
+│  │  fail2ban: brute-force protection                       │    │
+│  │  systemd sandboxing: ProtectSystem, NoNewPrivileges     │    │
+│  │  No database exposed to internet                        │    │
+│  └────────────────────────────────────────────────────────┘    │
+│                                                                 │
+│  REP VERIFICATION                                              │
+│  ┌────────────────────────────────────────────────────────┐    │
+│  │  Phone number must be on approved rep roster            │    │
+│  │  Unknown numbers get: "Not authorized. Contact admin."  │    │
+│  │  Rep roster synced from Epicor employee records         │    │
+│  │  Deactivated reps blocked within 1 hour                 │    │
+│  └────────────────────────────────────────────────────────┘    │
+│                                                                 │
+└────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Data Flow Comparison
+## Infrastructure Components (All Phases)
 
-### Phase 0: Personal Development
-```
-Developer (Laptop)
-    ↓ git push
-GitHub Repository
-    ↓ git pull (manual SSH)
-Personal VM
-    ↓ openclaw CLI
-OpenClaw processes config
-```
-
-### Phase 1: Design Partners
-```
-Us (Deployment)
-    ↓ ./deploy-design-partner.sh
-Cloud VM (per customer)
-    ↓ Onboarding call
-Customer customizes workspace
-    ↓ openclaw gateway restart
-Atomik Bot serves customer
-```
-
-### Phase 2: Kubernetes
-```
-Customer (Self-service portal)
-    ↓ API call
-Control Plane
-    ↓ Kubernetes automation
-Namespace + Pod created
-    ↓ Template applied
-Atomik Bot ready for customer
-```
+| Component | Phase 0 | Phase 1 | Phase 2 |
+|-----------|---------|---------|---------|
+| **Compute** | KVM VM on debian | Cloud VM (DO/AWS) | Container orchestration |
+| **Chat** | — | Twilio (WhatsApp + SMS) | Twilio (multi-number) |
+| **AI/Orchestration** | OpenClaw + Claude | OpenClaw + Claude | OpenClaw + Claude |
+| **Ticketing** | — | Freshdesk (Shukla's) | Per-tenant (Freshdesk/Zendesk/etc) |
+| **ERP** | — | Epicor/Kinetic (Shukla's) | Per-tenant (Epicor/SAP/NetSuite) |
+| **Shipping** | — | FedEx (Shukla's account) | Per-tenant (FedEx/UPS/DHL) |
+| **Email** | Google Workspace | Google Workspace | Per-tenant |
+| **Networking** | Tailscale VPN | Public IP + TLS | Load balancer + TLS |
+| **Secrets** | .env file | .env file | Vault / K8s Secrets |
+| **Monitoring** | journalctl | journalctl + uptime check | Prometheus + Grafana |
+| **Deployment** | Manual git pull | SSH + restart | API + container deploy |
+| **Backup** | Git | VM snapshots | Automated snapshots |
 
 ---
 
 ## Cost Analysis
 
-### Phase 0: Personal Development
-- **Infrastructure**: $0 (owned hardware)
-- **Time**: ~4 hours initial setup
-- **Monthly**: $0
-- **Per-customer**: N/A (no customers)
+### Phase 0 (Current)
+| Item | Monthly Cost |
+|------|-------------|
+| Infrastructure (owned hardware) | $0 |
+| OpenRouter/Anthropic API | ~$20-50 |
+| **Total** | **~$20-50/month** |
 
-### Phase 1: Design Partners
-- **Infrastructure**: ~$24/month per customer (Digital Ocean)
-- **Time**: ~1 hour per deployment (scripted + onboarding)
-- **Monthly**: $24 × N customers
-- **Break-even**: $500/month pricing = ~21x margin per customer
+### Phase 1 (Shukla Deployment)
+| Item | Monthly Cost |
+|------|-------------|
+| Cloud VM (2 vCPU, 4GB) | $24 |
+| Twilio (WhatsApp + SMS, ~500 msgs) | $20-40 |
+| AI model API (Claude, ~2K orders/mo) | $50-100 |
+| Domain + SSL | $1 |
+| FedEx API | $0 (Shukla's account) |
+| Freshdesk API | $0 (Shukla's account) |
+| Epicor API | $0 (Shukla's account) |
+| **Total** | **~$95-165/month** |
 
-### Phase 2: Kubernetes
-- **Infrastructure**: ~$300/month baseline (control plane + 3 nodes)
-- **Time**: ~40 hours initial setup, ~10 min per customer after
-- **Monthly**: $300 + ~$5/customer (marginal cost)
-- **Break-even**: Need ~3+ customers to justify vs Phase 1
-- **Optimal**: 50+ customers (cost drops to ~$10/customer)
+**Revenue model:** If Shukla processes ~200 surgeries/month at $5K each, even a 1% efficiency gain = $10K/month value. Pricing TBD but $500-2000/month is defensible.
 
----
+### Phase 2 (Multi-Tenant)
+| Item | Monthly Cost |
+|------|-------------|
+| Base infrastructure (3 nodes) | $200-400 |
+| Per-tenant marginal cost | ~$10-15 |
+| Twilio (per tenant) | $20-40 |
+| AI API (per tenant) | $50-100 |
+| Monitoring/logging | $50 |
+| **10 tenants total** | **~$1,000-2,000/month** |
 
-## Migration Strategy
-
-### Phase 0 → Phase 1
-**When:** Immediately (have first design partner commitment)
-
-**Steps:**
-1. ✅ Create deploy-design-partner.sh script
-2. ✅ Build workspace-template/ directory
-3. ✅ Document onboarding process
-4. ⏸️ Deploy first design partner
-5. ⏸️ Iterate based on feedback
-
-**Risk:** Low (can keep Phase 0 running in parallel)
-
-### Phase 1 → Phase 2
-**When:** 8-10 active customers, sales pipeline building
-
-**Steps:**
-1. Set up Kubernetes cluster (GKE or EKS)
-2. Build Helm charts for OpenClaw deployment
-3. Implement customer API + portal
-4. Migrate 1-2 pilot customers (test migration)
-5. Gradually migrate remaining customers
-6. Deprecate Phase 1 VMs
-
-**Risk:** Medium (requires careful migration planning)
+**Break-even:** At $1K/month per tenant, 2 tenants cover infrastructure. 10 tenants = 5-10x margin.
 
 ---
 
-## File Locations Across Phases
+## Technology Stack
 
-### Phase 0 (Personal VM)
-```
-~/.openclaw/
-├── workspace/          # Git synced
-├── credentials/        # Local only (.env)
-└── logs/               # Local only
-```
-
-### Phase 1 (Customer VMs)
-```
-/home/openclaw/.openclaw/
-├── workspace/          # Copied from template
-├── credentials/        # Customer-provided
-└── logs/               # Per-customer logs
-```
-
-### Phase 2 (Kubernetes)
-```
-PersistentVolume (per namespace):
-├── workspace/          # ConfigMap from template
-├── credentials/        # Kubernetes Secret
-└── logs/               # Streamed to FluentD
-```
-
----
-
-## Technology Stack Evolution
-
-| Component | Phase 0 | Phase 1 | Phase 2 |
-|-----------|---------|---------|---------|
-| **Compute** | KVM VM | Cloud VM | Kubernetes Pod |
-| **Networking** | Tailscale | Public IP + Firewall | Ingress + LB |
-| **Storage** | Local disk | Cloud volume | PVC |
-| **Secrets** | .env file | .env file | K8s Secrets + Vault |
-| **Monitoring** | journalctl | journalctl | Prometheus + Grafana |
-| **Deployment** | Manual | Bash script | API + Helm |
-| **Updates** | Manual pull | Per-VM SSH | Rolling update |
-| **Backup** | Git + manual | Per-VM snapshots | Automated snapshots |
+| Layer | Technology | Purpose |
+|-------|-----------|---------|
+| **Chat Gateway** | Twilio | WhatsApp Business API + SMS |
+| **AI Orchestration** | OpenClaw | Agent framework, workflow routing |
+| **LLM** | Claude (Anthropic) | Intent parsing, response generation |
+| **Ticketing** | Freshdesk | Order lifecycle tracking |
+| **ERP** | Epicor/Kinetic | Inventory, orders, pricing |
+| **Shipping** | FedEx | Labels, tracking, rates |
+| **Email/Calendar** | Google Workspace | Confirmations, scheduling |
+| **Runtime** | Node.js 22 | OpenClaw runtime |
+| **OS** | Ubuntu 22.04 | Server OS |
+| **VPN** | Tailscale | Secure admin access |
+| **Process Manager** | systemd | Service lifecycle |
+| **Version Control** | GitHub (private) | Code + workspace |
 
 ---
 
 ## Decision Framework
 
-**Use Phase 0 if:**
-- Learning and experimenting
-- No paying customers yet
-- Want zero cloud costs
+**Still in Phase 0 if:**
+- Building/testing adapter integrations
+- No rep-facing chat endpoint yet
+- Gary is the only user
 
-**Use Phase 1 if:**
-- Have 1-10 design partners
-- Need customer isolation
-- Want fast deployment
-- Don't need auto-scaling
+**Ready for Phase 1 when:**
+- Twilio webhook endpoint works
+- At least Freshdesk adapter functional
+- 5+ reps volunteered for alpha testing
+- Gary can approve orders via mobile
 
-**Use Phase 2 if:**
-- Have 10+ customers
-- Need operational efficiency
-- Want self-service onboarding
-- Need high availability
-- Have Kubernetes expertise
-
----
-
-## Frequently Asked Questions
-
-### Why not start with Kubernetes?
-Kubernetes is over-engineering for 3-5 design partners. We'd spend weeks building infrastructure instead of talking to customers. Phase 1 lets us deploy in minutes and focus on customer value.
-
-### What if a design partner needs 99.9% uptime?
-Phase 1 can achieve high uptime with:
-- Cloud provider SLA (~99.9%)
-- Monitoring + auto-restart
-- Backup VM in different region
-
-If customer truly needs more, they're not a design partner—they're a Phase 2 customer. Defer them.
-
-### How do we update OpenClaw in Phase 1?
-```bash
-# Per customer VM:
-ssh openclaw@<customer-ip>
-sudo npm i -g openclaw@latest
-sudo systemctl restart openclaw-gateway
-```
-
-Annoying for 10 customers, but acceptable for 3-5 during pilot.
-
-### When exactly do we migrate to Phase 2?
-Trigger points:
-1. Managing 8+ customer VMs becomes painful
-2. Customer onboarding backlog grows
-3. Per-customer cost becomes significant (~$250/month × 10 = $2500/month)
-4. Feature requests require coordinated updates
-
-Don't migrate early. Phase 1 buys learning time.
+**Ready for Phase 2 when:**
+- Shukla reps use it daily without Gary approving every order
+- 2+ other companies asking "can we get this?"
+- Adapter interface hasn't changed in 30+ days
+- Revenue covers infra costs
 
 ---
 
 ## Next Steps
 
-- **Now**: Rebuild Phase 0 personal VM (see docs/SETUP.md)
-- **Week 1-2**: Deploy first design partner (Phase 1)
-- **Month 1-3**: Onboard 2-4 more design partners
-- **Month 4-6**: Evaluate Phase 2 migration based on demand
+- **Now:** Build Freshdesk adapter (first external system integration)
+- **Next:** Twilio inbound webhook + rep verification
+- **Then:** Epicor/Kinetic read-only adapter (inventory check, pricing lookup)
+- **Then:** FedEx adapter (label generation)
+- **Then:** End-to-end order flow with Gary as human-in-the-loop
+- **Then:** Onboard 5-10 Shukla reps for alpha
+- **6-12 months:** Evaluate Phase 2 based on demand from other companies

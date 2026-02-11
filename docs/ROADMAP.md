@@ -437,7 +437,6 @@ This roadmap is the strategic plan. Other documents cover specific areas:
 | **[AGENTS.md](../AGENTS.md)** | Agent configuration, workspace framework, operating modes |
 | **[SOUL.md](../SOUL.md)** | Agent personality and identity |
 | **[TOOLS.md](../TOOLS.md)** | Integration notes, SSH hosts, API keys, local config |
-| **[WORKSPACE_FRAMEWORK.md](WORKSPACE_FRAMEWORK.md)** | How workspaces become the product (multi-tenant) |
 
 ---
 
