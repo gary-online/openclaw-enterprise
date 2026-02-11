@@ -3,7 +3,7 @@
 **Updated:** 2026-02-09
 **Owner:** Gary (Founder)
 **Status:** Phase 0 Complete — Transitioning to Phase 1
-**Related:** [WRAPPER_ARCHITECTURE_PLAN.md](WRAPPER_ARCHITECTURE_PLAN.md) | [ARCHITECTURE.md](ARCHITECTURE.md) | [../STRATEGY.md](../STRATEGY.md)
+**Related:** [WRAPPER_ARCHITECTURE_PLAN.md](WRAPPER_ARCHITECTURE_PLAN.md) | [ARCHITECTURE.md](ARCHITECTURE.md) | [MCP_SERVERS.md](MCP_SERVERS.md) | [../STRATEGY.md](../STRATEGY.md)
 
 ---
 
