@@ -56,10 +56,17 @@ openclaw doctor                             # Run diagnostics
 openclaw doctor --fix                       # Auto-fix issues
 openclaw health                             # Gateway status
 openclaw plugins list                       # List installed plugins
+```
 
-# Dashboard access (from local machine)
-ssh -N -L 18789:127.0.0.1:18789 gary@100.73.250.103
-# Then visit: http://localhost:18789
+### Dashboard Access
+
+```bash
+# Option 1: Direct SSH tunnel (recommended for web UI access)
+openclaw-tunnel
+# Then visit: http://localhost:18789/overview
+
+# Option 2: SSH into VM (for CLI management)
+run-openclaw-vm
 ```
 
 ### Development Workflow
