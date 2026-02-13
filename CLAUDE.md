@@ -58,15 +58,52 @@ openclaw health                             # Gateway status
 openclaw plugins list                       # List installed plugins
 ```
 
+### VM Lifecycle (Phase 0 Only)
+
+**⚠️ Note:** This section applies to Phase 0 (KVM on debian host). Phase 1+ will use cloud VMs that are always running.
+
+```bash
+# Check if VM is running
+sudo virsh list --all
+
+# Start the VM (if stopped)
+sudo virsh start openclaw-vm
+
+# Stop the VM gracefully
+sudo virsh shutdown openclaw-vm
+
+# Force stop the VM
+sudo virsh destroy openclaw-vm
+
+# Auto-start VM on host boot
+sudo virsh autostart openclaw-vm
+
+# Disable auto-start
+sudo virsh autostart openclaw-vm --disable
+
+# View VM console (useful for debugging)
+virt-viewer openclaw-vm
+```
+
+**Important:** The VM must be running before you can access the dashboard or SSH into it!
+
 ### Dashboard Access
+
+**Prerequisites:** Ensure the VM is running (see VM Lifecycle above).
 
 ```bash
 # Option 1: Direct SSH tunnel (recommended for web UI access)
+# Using alias (if in interactive bash shell):
 openclaw-tunnel
+# Or raw command (works everywhere):
+ssh -N -L 18789:127.0.0.1:18789 gary@100.73.250.103
 # Then visit: http://localhost:18789/overview
 
 # Option 2: SSH into VM (for CLI management)
+# Using alias (if in interactive bash shell):
 run-openclaw-vm
+# Or raw command (works everywhere):
+ssh gary@100.73.250.103
 ```
 
 ### Development Workflow
